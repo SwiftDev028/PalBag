@@ -1182,7 +1182,7 @@
     const brandProducts = products.filter((product) => product.brand === brand);
     const featuredProduct = brandProducts[0];
     const description = brand === "CHANEL"
-      ? "В каталоге представлены Chanel Maxi Flap Bag и Chanel Large Vanity with Chain. Фотографии и характеристики доступны на страницах товаров."
+      ? "В каталоге представлены Chanel Maxi Flap Bag, Chanel Souplissimo Maxi Flap Bag и Chanel Large Vanity with Chain. Фотографии и характеристики доступны на страницах товаров."
       : brand === "MOSCHINO"
         ? "Модель Moschino Tie Me Bag представлена в каталоге PalBag с фотографиями и указанными характеристиками."
         : brand === "SAINT LAURENT"

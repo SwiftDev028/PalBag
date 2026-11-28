@@ -6,6 +6,7 @@
   const seoConfig = window.PALBAG_SEO_CONFIG;
   const productMap = new Map(products.map((product) => [product.id, product]));
   const publishedReviews = getPublishedReviews();
+  const ratedReviews = publishedReviews.filter((review) => Number.isInteger(review.rating));
   const page = document.body.dataset.page || "home";
   const pageBrand = document.body.dataset.brand || "BALENCIAGA";
   const telegramUrl = "https://t.me/almirkhialov";
@@ -165,6 +166,10 @@
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
   }
 
+  function isValidReviewRating(value) {
+    return Number.isInteger(value) && value >= 1 && value <= 5;
+  }
+
   function getPublishedReviews() {
     const seenIds = new Set();
     return reviewRecords.filter((review) => {
@@ -173,10 +178,15 @@
       const id = review.id.trim();
       if (seenIds.has(id)) return false;
       if (typeof review.author !== "string" || !review.author.trim()) return false;
-      if (typeof review.productId !== "string" || review.productId.trim() !== review.productId || !productMap.has(review.productId)) return false;
       if (typeof review.text !== "string" || !review.text.trim()) return false;
-      if (!Number.isInteger(review.rating) || review.rating < 1 || review.rating > 5) return false;
-      if (!isValidReviewDate(review.date) || typeof review.purchaseVerified !== "boolean") return false;
+      if (typeof review.purchaseVerified !== "boolean") return false;
+      if (review.scope === "store" && review.productId === null) {
+        if (review.rating !== null && !isValidReviewRating(review.rating)) return false;
+        if (review.date !== null && !isValidReviewDate(review.date)) return false;
+      } else {
+        if (typeof review.productId !== "string" || review.productId.trim() !== review.productId || !productMap.has(review.productId)) return false;
+        if (!isValidReviewRating(review.rating) || !isValidReviewDate(review.date)) return false;
+      }
       seenIds.add(id);
       return true;
     });
@@ -187,7 +197,7 @@
   }
 
   function getReviewSummary(productId) {
-    const reviews = productId ? getProductReviews(productId) : publishedReviews;
+    const reviews = productId ? getProductReviews(productId) : ratedReviews;
     if (!reviews.length) return { count: 0, average: null };
     const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
     return {
@@ -234,32 +244,36 @@
   function reviewCardMarkup(review) {
     const product = productMap.get(review.productId);
     const productLabel = product?.variantLabel ? `${product.name} — ${product.variantLabel}` : product?.name || "Товар";
-    const productUrl = `product.html?id=${encodeURIComponent(review.productId)}#product-reviews`;
-    const imagePath = review.photoPermission === true && typeof review.photo === "string" && /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(review.photo)
+    const productUrl = product ? `product.html?id=${encodeURIComponent(review.productId)}#product-reviews` : "";
+    const reviewerPhoto = review.photoPermission === true && typeof review.photo === "string" && /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(review.photo)
       ? review.photo
-      : product?.images?.[0];
+      : null;
+    const imagePath = reviewerPhoto || product?.images?.[0];
     const imageMarkup = imagePath
-      ? responsiveImage(imagePath, "", {
+      ? responsiveImage(imagePath, reviewerPhoto ? `Фотография к отзыву ${review.author}` : "", {
           className: "product-review__image",
           loading: "lazy",
-          avif: review.photoPermission !== true && product?.hasAvifImages !== false
+          avif: !reviewerPhoto && product?.hasAvifImages !== false
         })
       : "";
     const isLong = review.text.length > 240;
+    const contextMarkup = product
+      ? `<a class="product-review__product" href="${productUrl}">${imageMarkup}<span>${escapeHTML(productLabel)}</span></a>`
+      : `<div class="product-review__store">
+          ${imageMarkup ? `<span class="product-review__store-photo">${imageMarkup}</span>` : ""}
+          <span>Отзыв о магазине PALBAG</span>
+        </div>`;
 
-    return `<article class="product-review" data-review-id="${escapeHTML(review.id)}">
-      <a class="product-review__product" href="${productUrl}">
-        ${imageMarkup}
-        <span>${escapeHTML(productLabel)}</span>
-      </a>
+    return `<article class="product-review${product ? "" : " product-review--store"}" data-review-id="${escapeHTML(review.id)}">
+      ${contextMarkup}
       <header class="product-review__meta">
         <div class="product-review__author">
           <strong>${escapeHTML(review.author)}</strong>
           ${review.purchaseVerified ? `<span class="product-review__verified">Покупка подтверждена</span>` : ""}
         </div>
-        <time datetime="${escapeHTML(review.date)}">${formatReviewDate(review.date)}</time>
+        ${isValidReviewDate(review.date) ? `<time datetime="${escapeHTML(review.date)}">${formatReviewDate(review.date)}</time>` : ""}
       </header>
-      <div class="product-review__stars" role="img" aria-label="${escapeHTML(`Оценка: ${review.rating} из 5`)}">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</div>
+      ${isValidReviewRating(review.rating) ? `<div class="product-review__stars" role="img" aria-label="${escapeHTML(`Оценка: ${review.rating} из 5`)}">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</div>` : ""}
       <p class="product-review__text${isLong ? " product-review__text--collapsible" : ""}">${escapeHTML(review.text)}</p>
       ${isLong ? `<button class="product-review__expand" type="button" data-review-expand aria-expanded="false">Читать полностью</button>` : ""}
     </article>`;
@@ -332,13 +346,27 @@
     if (state.reviews.productId !== "all") state.reviews = { productId: "all", sort: "date-desc", visible: 6 };
     const reviews = [...publishedReviews];
     const summary = getReviewSummary();
-    const countLabel = `${summary.count} ${pluralRu(summary.count, ["отзыв", "отзыва", "отзывов"])}`;
-    const distribution = getReviewDistribution(reviews);
+    const countLabel = `${reviews.length} ${pluralRu(reviews.length, ["отзыв", "отзыва", "отзывов"])}`;
+    const distribution = getReviewDistribution(ratedReviews);
+    const hasDatedReviews = reviews.some((review) => isValidReviewDate(review.date));
+    const hasRatedReviews = reviews.some((review) => isValidReviewRating(review.rating));
     const orderedReviews = reviews.sort((first, second) => {
-      const dateOrder = second.date.localeCompare(first.date);
-      if (state.reviews.sort === "date-asc") return -dateOrder;
-      if (state.reviews.sort === "rating-desc") return second.rating - first.rating || dateOrder;
-      if (state.reviews.sort === "rating-asc") return first.rating - second.rating || dateOrder;
+      const firstHasDate = isValidReviewDate(first.date);
+      const secondHasDate = isValidReviewDate(second.date);
+      const dateOrder = firstHasDate && secondHasDate ? second.date.localeCompare(first.date) : 0;
+      if (state.reviews.sort === "date-asc") {
+        if (firstHasDate !== secondHasDate) return firstHasDate ? -1 : 1;
+        return firstHasDate ? -dateOrder : 0;
+      }
+      if (state.reviews.sort === "rating-desc" || state.reviews.sort === "rating-asc") {
+        const firstHasRating = isValidReviewRating(first.rating);
+        const secondHasRating = isValidReviewRating(second.rating);
+        if (firstHasRating !== secondHasRating) return firstHasRating ? -1 : 1;
+        if (!firstHasRating) return dateOrder;
+        const ratingOrder = state.reviews.sort === "rating-desc" ? second.rating - first.rating : first.rating - second.rating;
+        return ratingOrder || dateOrder;
+      }
+      if (firstHasDate !== secondHasDate) return firstHasDate ? -1 : 1;
       return dateOrder;
     });
     const visibleReviews = orderedReviews.slice(0, state.reviews.visible);
@@ -357,37 +385,39 @@
           <span class="eyebrow">Общий рейтинг</span>
           <h2 class="section-title" id="reviews-overview-title">${summary.count ? summary.average.toFixed(1).replace(".", ",") : "—"}</h2>
           ${summary.count ? ratingStarsMarkup(summary.average, "product-reviews__stars") : ""}
-          <span>${countLabel}</span>
+          <span>${summary.count ? `${summary.count} оценок` : `${countLabel}, оценки не указаны`}</span>
         </div>
-        <div class="reviews-overview__distribution" aria-label="Распределение оценок">
-          ${distribution.map(({ rating, count }) => {
-            const percentage = summary.count ? count / summary.count * 100 : 0;
-            return `<div class="reviews-overview__row" aria-label="${rating} ${pluralRu(rating, ["звезда", "звезды", "звёзд"])}: ${count}">
-              <span>${rating} <span aria-hidden="true">★</span></span>
-              <span class="reviews-overview__track"><span style="width:${percentage}%"></span></span>
-              <span>${count}</span>
-            </div>`;
-          }).join("")}
-        </div>
+        ${summary.count
+          ? `<div class="reviews-overview__distribution" aria-label="Распределение оценок">
+              ${distribution.map(({ rating, count }) => {
+                const percentage = count / summary.count * 100;
+                return `<div class="reviews-overview__row" aria-label="${rating} ${pluralRu(rating, ["звезда", "звезды", "звёзд"])}: ${count}">
+                  <span>${rating} <span aria-hidden="true">★</span></span>
+                  <span class="reviews-overview__track"><span style="width:${percentage}%"></span></span>
+                  <span>${count}</span>
+                </div>`;
+              }).join("")}
+            </div>`
+          : `<p class="reviews-overview__no-rating">Оценки не переданы, поэтому рейтинг не рассчитывается.</p>`}
       </section>
       <section class="reviews-page__list" aria-labelledby="reviews-list-title">
         <div class="section-head">
-          <div class="section-head__copy"><span class="eyebrow">Мнения покупателей</span><h2 class="section-title" id="reviews-list-title">Отзывы о товарах</h2></div>
-          ${summary.count ? `<label class="reviews-page__sort">Сортировка
+          <div class="section-head__copy"><span class="eyebrow">Мнения покупателей</span><h2 class="section-title" id="reviews-list-title">Отзывы покупателей</h2></div>
+          ${hasDatedReviews || hasRatedReviews ? `<label class="reviews-page__sort">Сортировка
             <select data-review-sort aria-label="Сортировать отзывы">
-              <option value="date-desc" ${state.reviews.sort === "date-desc" ? "selected" : ""}>Сначала новые</option>
-              <option value="date-asc" ${state.reviews.sort === "date-asc" ? "selected" : ""}>Сначала старые</option>
-              <option value="rating-desc" ${state.reviews.sort === "rating-desc" ? "selected" : ""}>Сначала выше оценка</option>
-              <option value="rating-asc" ${state.reviews.sort === "rating-asc" ? "selected" : ""}>Сначала ниже оценка</option>
+              ${hasDatedReviews ? `<option value="date-desc" ${state.reviews.sort === "date-desc" ? "selected" : ""}>Сначала новые</option>
+              <option value="date-asc" ${state.reviews.sort === "date-asc" ? "selected" : ""}>Сначала старые</option>` : ""}
+              ${hasRatedReviews ? `<option value="rating-desc" ${state.reviews.sort === "rating-desc" ? "selected" : ""}>Сначала выше оценка</option>
+              <option value="rating-asc" ${state.reviews.sort === "rating-asc" ? "selected" : ""}>Сначала ниже оценка</option>` : ""}
             </select>
           </label>` : ""}
         </div>
-        ${summary.count
+        ${reviews.length
           ? `<div class="product-reviews__list reviews-page__cards" aria-live="polite">${visibleReviews.map(reviewCardMarkup).join("")}</div>
              ${visibleReviews.length < reviews.length
                ? `<button class="button button--outline product-reviews__more" type="button" data-review-more>Показать ещё ${Math.min(6, reviews.length - visibleReviews.length)}</button>`
                : ""}`
-          : `<div class="reviews-page__empty"><p>Пока нет опубликованных отзывов. Здесь появятся отзывы с указанной оценкой, датой и разрешением на публикацию.</p><a class="text-link" href="catalog.html">Перейти в каталог ${icons.arrow}</a></div>`}
+          : `<div class="reviews-page__empty"><p>Пока нет опубликованных отзывов. Здесь появятся отзывы, размещённые с разрешения авторов.</p><a class="text-link" href="catalog.html">Перейти в каталог ${icons.arrow}</a></div>`}
       </section>
     </div>`;
   }
@@ -537,7 +567,7 @@
     const schema = {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      name: "Отзывы покупателей о товарах PALBAG",
+      name: "Отзывы покупателей о PALBAG",
       url: getPageUrl("reviews.html"),
       inLanguage: "ru-RU"
     };
@@ -548,27 +578,36 @@
       numberOfItems: publishedReviews.length,
       itemListElement: publishedReviews.map((review, index) => {
         const product = productMap.get(review.productId);
-        const productUrl = new URL(`product.html?id=${encodeURIComponent(review.productId)}`, seoConfig.siteUrl).href;
+        const itemReviewed = product
+          ? {
+              "@type": "Product",
+              name: product.variantLabel ? `${product.name} — ${product.variantLabel}` : product.name,
+              url: new URL(`product.html?id=${encodeURIComponent(review.productId)}`, seoConfig.siteUrl).href
+            }
+          : {
+              "@type": "Organization",
+              name: "PALBAG",
+              url: seoConfig.siteUrl
+            };
+        const reviewSchema = {
+          "@type": "Review",
+          author: { "@type": "Person", name: review.author },
+          reviewBody: review.text,
+          itemReviewed
+        };
+        if (isValidReviewDate(review.date)) reviewSchema.datePublished = review.date;
+        if (isValidReviewRating(review.rating)) {
+          reviewSchema.reviewRating = {
+            "@type": "Rating",
+            ratingValue: review.rating,
+            bestRating: 5,
+            worstRating: 1
+          };
+        }
         return {
           "@type": "ListItem",
           position: index + 1,
-          item: {
-            "@type": "Review",
-            author: { "@type": "Person", name: review.author },
-            datePublished: review.date,
-            reviewBody: review.text,
-            itemReviewed: {
-              "@type": "Product",
-              name: product.variantLabel ? `${product.name} — ${product.variantLabel}` : product.name,
-              url: productUrl
-            },
-            reviewRating: {
-              "@type": "Rating",
-              ratingValue: review.rating,
-              bestRating: 5,
-              worstRating: 1
-            }
-          }
+          item: reviewSchema
         };
       })
     };

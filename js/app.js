@@ -7,6 +7,7 @@
   const productMap = new Map(products.map((product) => [product.id, product]));
   const publishedReviews = getPublishedReviews();
   const ratedReviews = publishedReviews.filter((review) => Number.isInteger(review.rating));
+  const demoReviews = getDemoReviews();
   const page = document.body.dataset.page || "home";
   const pageBrand = document.body.dataset.brand || "BALENCIAGA";
   const telegramUrl = "https://t.me/almirkhialov";
@@ -47,7 +48,7 @@
     drawerOpen: false,
     selectedColor: null,
     selectedSize: null,
-    reviews: { productId: null, sort: "date-desc", visible: 6 },
+    reviews: { productId: null, sort: "date-desc", visible: 6, demoVisible: 6 },
     toastTimer: null,
     heroTimer: null
   };
@@ -192,6 +193,18 @@
     });
   }
 
+  function getDemoReviews() {
+    const seenIds = new Set();
+    return reviewRecords.filter((review) => {
+      if (!review || review.status !== "demo" || review.isDemo !== true || review.permissionGranted !== false) return false;
+      if (review.scope !== "store" || review.productId !== null || review.rating !== null || review.date !== null) return false;
+      if (typeof review.id !== "string" || !review.id.trim() || seenIds.has(review.id)) return false;
+      if (typeof review.author !== "string" || !review.author.trim() || typeof review.text !== "string" || !review.text.trim()) return false;
+      seenIds.add(review.id);
+      return true;
+    });
+  }
+
   function getProductReviews(productId) {
     return publishedReviews.filter((review) => review.productId === productId);
   }
@@ -241,7 +254,7 @@
     </a>`;
   }
 
-  function reviewCardMarkup(review) {
+  function reviewCardMarkup(review, isDemo = false) {
     const product = productMap.get(review.productId);
     const productLabel = product?.variantLabel ? `${product.name} — ${product.variantLabel}` : product?.name || "Товар";
     const productUrl = product ? `product.html?id=${encodeURIComponent(review.productId)}#product-reviews` : "";
@@ -261,14 +274,15 @@
       ? `<a class="product-review__product" href="${productUrl}">${imageMarkup}<span>${escapeHTML(productLabel)}</span></a>`
       : `<div class="product-review__store">
           ${imageMarkup ? `<span class="product-review__store-photo">${imageMarkup}</span>` : ""}
-          <span>Отзыв о магазине PALBAG</span>
+          <span>${isDemo ? "Демонстрационный пример" : "Отзыв о магазине PALBAG"}</span>
         </div>`;
 
-    return `<article class="product-review${product ? "" : " product-review--store"}" data-review-id="${escapeHTML(review.id)}">
+    return `<article class="product-review${product ? "" : " product-review--store"}${isDemo ? " product-review--demo" : ""}" data-review-id="${escapeHTML(review.id)}">
       ${contextMarkup}
       <header class="product-review__meta">
         <div class="product-review__author">
           <strong>${escapeHTML(review.author)}</strong>
+          ${isDemo ? `<span class="product-review__demo-label">Демонстрационный отзыв</span>` : ""}
           ${review.purchaseVerified ? `<span class="product-review__verified">Покупка подтверждена</span>` : ""}
         </div>
         ${isValidReviewDate(review.date) ? `<time datetime="${escapeHTML(review.date)}">${formatReviewDate(review.date)}</time>` : ""}
@@ -334,7 +348,7 @@
         </label>
       </div>
       <div class="product-reviews__list" aria-live="polite">
-        ${visibleReviews.map(reviewCardMarkup).join("")}
+        ${visibleReviews.map((review) => reviewCardMarkup(review)).join("")}
       </div>
       ${visibleReviews.length < reviews.length
         ? `<button class="button button--outline product-reviews__more" type="button" data-review-more>Показать ещё ${Math.min(6, reviews.length - visibleReviews.length)}</button>`
@@ -343,7 +357,7 @@
   }
 
   function reviewsPageMarkup() {
-    if (state.reviews.productId !== "all") state.reviews = { productId: "all", sort: "date-desc", visible: 6 };
+    if (state.reviews.productId !== "all") state.reviews = { productId: "all", sort: "date-desc", visible: 6, demoVisible: 6 };
     const reviews = [...publishedReviews];
     const summary = getReviewSummary();
     const countLabel = `${reviews.length} ${pluralRu(reviews.length, ["отзыв", "отзыва", "отзывов"])}`;
@@ -413,12 +427,25 @@
           </label>` : ""}
         </div>
         ${reviews.length
-          ? `<div class="product-reviews__list reviews-page__cards" aria-live="polite">${visibleReviews.map(reviewCardMarkup).join("")}</div>
+          ? `<div class="product-reviews__list reviews-page__cards" aria-live="polite">${visibleReviews.map((review) => reviewCardMarkup(review)).join("")}</div>
              ${visibleReviews.length < reviews.length
                ? `<button class="button button--outline product-reviews__more" type="button" data-review-more>Показать ещё ${Math.min(6, reviews.length - visibleReviews.length)}</button>`
                : ""}`
           : `<div class="reviews-page__empty"><p>Пока нет опубликованных отзывов. Здесь появятся отзывы, размещённые с разрешения авторов.</p><a class="text-link" href="catalog.html">Перейти в каталог ${icons.arrow}</a></div>`}
       </section>
+      ${demoReviews.length ? `<section class="reviews-page__demos" aria-labelledby="demo-reviews-title">
+        <div class="section-head">
+          <div class="section-head__copy">
+            <span class="eyebrow">Материалы для проверки интерфейса</span>
+            <h2 class="section-title" id="demo-reviews-title">Демонстрационные отзывы</h2>
+            <p>Это примеры текста, а не реальные отзывы покупателей. Они не входят в рейтинг и статистику магазина.</p>
+          </div>
+        </div>
+        <div class="product-reviews__list reviews-page__cards" aria-live="polite">${demoReviews.slice(0, state.reviews.demoVisible).map((review) => reviewCardMarkup(review, true)).join("")}</div>
+        ${state.reviews.demoVisible < demoReviews.length
+          ? `<button class="button button--outline product-reviews__more" type="button" data-demo-review-more>Показать ещё ${Math.min(6, demoReviews.length - state.reviews.demoVisible)} примеров</button>`
+          : ""}
+      </section>` : ""}
     </div>`;
   }
 
@@ -1317,7 +1344,7 @@
 
   function productMarkup(product) {
     if (state.reviews.productId !== product.id) {
-      state.reviews = { productId: product.id, sort: "date-desc", visible: 6 };
+      state.reviews = { productId: product.id, sort: "date-desc", visible: 6, demoVisible: 6 };
     }
     const color = state.selectedColor || product.color || "";
     const size = state.selectedSize || getDefaultSize(product);
@@ -1926,6 +1953,11 @@
     if (!target) return;
     if (target.closest("[data-review-more]")) {
       state.reviews.visible += 6;
+      render();
+      return;
+    }
+    if (target.closest("[data-demo-review-more]")) {
+      state.reviews.demoVisible += 6;
       render();
       return;
     }

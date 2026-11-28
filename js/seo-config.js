@@ -27,8 +27,8 @@
         indexable: true
       },
       "chanel.html": {
-        title: "Сумки CHANEL — Maxi Flap Bag | PALBAG",
-        description: "Chanel Maxi Flap Bag в каталоге PALBAG: фотографии, видео и цена. Подробности о модели и способе покупки — на странице товара.",
+        title: "Сумки CHANEL — Maxi Flap Bag и Large Vanity | PALBAG",
+        description: "Chanel Maxi Flap Bag и Large Vanity with Chain представлены в каталоге PALBAG с фотографиями, ценами и характеристиками моделей.",
         image: "assets/chanel/chanel-maxi-flap-01-front.jpeg",
         indexable: true
       },

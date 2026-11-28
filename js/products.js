@@ -263,6 +263,50 @@ window.PALBAG_PRODUCTS = [
     ]
   },
   {
+    id: "chanel-large-vanity-with-chain",
+    name: "Chanel Large Vanity with Chain",
+    brand: "CHANEL",
+    category: "CHANEL",
+    price: 13000,
+    oldPrice: null,
+    badge: "CHANEL",
+    swatches: [],
+    hideSizeOption: true,
+    showStockInfo: false,
+    minimalDetails: true,
+    material: "Натуральная кожа",
+    specifications: [["Материал", "Натуральная кожа"]],
+    hasAvifImages: false,
+    campaignImage: "assets/chanel/chanel-large-vanity-01-front.jpeg",
+    images: [
+      "assets/chanel/chanel-large-vanity-01-front.jpeg",
+      "assets/chanel/chanel-large-vanity-02-front.jpeg",
+      "assets/chanel/chanel-large-vanity-03-back.jpeg"
+    ]
+  },
+  {
+    id: "chanel-large-vanity-with-chain-variant-2",
+    name: "Chanel Large Vanity with Chain",
+    brand: "CHANEL",
+    category: "CHANEL",
+    price: 13000,
+    oldPrice: null,
+    badge: "CHANEL",
+    swatches: [],
+    hideSizeOption: true,
+    showStockInfo: false,
+    minimalDetails: true,
+    material: "Натуральная кожа",
+    specifications: [["Материал", "Натуральная кожа"]],
+    hasAvifImages: false,
+    campaignImage: "assets/chanel/chanel-large-vanity-variant-2-01-front.jpeg",
+    images: [
+      "assets/chanel/chanel-large-vanity-variant-2-01-front.jpeg",
+      "assets/chanel/chanel-large-vanity-variant-2-02-front.jpeg",
+      "assets/chanel/chanel-large-vanity-variant-2-03-back.jpeg"
+    ]
+  },
+  {
     id: "moschino-tie-me-bag",
     name: "Moschino Tie Me Bag",
     brand: "MOSCHINO",

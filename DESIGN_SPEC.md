@@ -155,7 +155,7 @@ Mobile hero: промополоса, шапка, фотография сверх
 ### Категория CHANEL (`chanel.html`)
 
 - Использует общий шаблон брендовой категории; сетка строится фильтром `product.brand === "CHANEL"` по единому `js/products.js`, без копирования товара.
-- Сейчас показан Chanel Maxi Flap Bag. Новые товары CHANEL добавляются одной записью с `brand: "CHANEL"` и автоматически появляются в каталоге и на этой странице.
+- Сейчас представлены Chanel Maxi Flap Bag и две отдельные фотоверсии Chanel Large Vanity with Chain. Новые товары CHANEL добавляются одной записью с `brand: "CHANEL"` и автоматически появляются в каталоге и на этой странице.
 - Пункт CHANEL доступен в desktop-навигации, бургер-меню, footer, главной и каталоге.
 
 ### Категория MOSCHINO (`moschino.html`)
@@ -181,6 +181,7 @@ Mobile hero: промополоса, шапка, фотография сверх
 - Desktop CTA: «Добавить в корзину» сохраняет прежнюю функциональность; отдельная полноширинная чёрная кнопка «Купить» открывает `https://t.me/almirkhialov`. Если у модели несколько размеров, CTA отключён до явного выбора размера.
 - Для обеих версий BALENCIAGA Bel Air Carry All Bag размеры и цены: Small — 15 000 ₽; Medium — 18 000 ₽. Для BALENCIAGA Le City доступны Mini — 12 000 ₽, Small — 14 000 ₽ и Medium — 16 000 ₽; показывать только материал «Натуральная кожа» из подтверждённых характеристик. Переключение размера меняет цену на странице и мобильной панели; выбранный размер передаётся в корзину и учитывается в сумме. Отделка фурнитуры у версий Bel Air показывается как характеристика конкретной записи.
 - Chanel Maxi Flap Bag: 15 000 ₽, натуральная кожа, комплектация — пыльник. Не показывать цветовые/размерные опции и неподтверждённые характеристики, наличие или рейтинги/отзывы-заглушки.
+- Обе карточки Chanel Large Vanity with Chain: 13 000 ₽, натуральная кожа; у карточек отдельные наборы фотографий и ID. Не добавлять размеры, комплектацию, цвета или другие неподтверждённые характеристики.
 - Moschino Tie Me Bag: цена 13 000 ₽. Не показывать цветовые опции и размерные варианты. Показывать только натуральную замшу и размеры Depth 14 см, Width 36 см, Height 18 см; добавление в корзину использует цену 13 000 ₽.
 - Для Chanel Maxi Flap Bag главный медиа-слот — видео без native controls, muted, loop и playsinline. Источник загружается по `IntersectionObserver` при появлении в viewport; вне viewport плеер ставится на паузу. `preload="none"` откладывает сетевую загрузку. `object-fit: contain` сохраняет пропорции; при неподдерживаемом H.265, ошибке загрузки или отказе autoplay показывается предоставленная локальная фотография.
 - Ниже галереи: две колонки «Описание» и «Характеристики», блок отзывов и похожие товары. Если реальных опубликованных отзывов нет, показать честное пустое состояние и ссылку для связи с магазином; не добавлять примеры, вымышленные имена, даты или оценки.
@@ -270,7 +271,7 @@ Mobile hero: промополоса, шапка, фотография сверх
 
 Фотографии BALENCIAGA размещены в **`assets/balenciaga/`**: десять предметных видов `bel-air-*.jpeg` относятся к версии с золотистой фурнитурой, десять `bel-air-silver-*.jpeg` — к версии с серебристой, девять фото `le-city-01.jpeg`—`le-city-09.jpeg` — к Balenciaga Le City, девять `rodeo-01.jpeg`—`rodeo-09.jpeg` — к коричневому Rodeo, восемь `rodeo-alt-01.jpeg`—`rodeo-alt-08.jpeg` — к тёмному варианту Rodeo с золотистой фурнитурой, шесть `rodeo-third-01.jpeg`—`rodeo-third-06.jpeg` — к тёмному варианту с серебристой фурнитурой, тринадцать `rodeo-black-01.jpeg`—`rodeo-black-13.jpeg` — к чёрному варианту с золотистой фурнитурой. Фото используются в карточках и галереях товаров; два кадра `lookbook-carry-all-*.jpg` — в home editorial, каталожном промо и заглавном блоке категории.
 
-Семь фотографий Chanel Maxi Flap Bag размещены в **`assets/chanel/`**. Первое фронтальное фото используется в карточке, брендовой категории и как video poster/fallback; остальные фотографии — в галерее товара. Видео подгружается с `chanel.com` только при пересечении viewport.
+Семь фотографий Chanel Maxi Flap Bag размещены в **`assets/chanel/`**. Первое фронтальное фото используется в карточке, брендовой категории и как video poster/fallback; остальные фотографии — в галерее товара. Каждая из двух карточек Chanel Large Vanity with Chain использует свой набор из трёх фотографий в исходном JPEG без перекодирования. Видео подгружается с `chanel.com` только при пересечении viewport.
 
 Восемь фотографий Moschino Tie Me Bag размещены в **`assets/moschino/`**. Они используются в карточке товара и галерее. Цена товара — 13 000 ₽.
 
@@ -294,7 +295,7 @@ Mobile hero: промополоса, шапка, фотография сверх
 - Фото брендов: `assets/balenciaga/`, `assets/chanel/`, `assets/moschino/`, `assets/saint-laurent/`; промо-фото: `assets/home-banners/`.
 - Персистентные демо-состояния: localStorage `palbag-cart`, `palbag-favorites`.
 
-Товарный список включает только десять записей с товарами, добавленными для продажи: `balenciaga-bel-air-carry-all` (BALENCIAGA Bel Air Carry All Bag, золотистая фурнитура), `balenciaga-bel-air-carry-all-silver` (та же модель, серебристая фурнитура), `balenciaga-le-city` (BALENCIAGA Le City), `balenciaga-rodeo` (Balenciaga Rodeo, коричневый), `balenciaga-rodeo-alt-color` (тёмный вариант с золотистой фурнитурой), `balenciaga-rodeo-third-color` (тёмный вариант с серебристой фурнитурой), `balenciaga-rodeo-black` (чёрный вариант с золотистой фурнитурой), `chanel-maxi-flap-bag` (Chanel Maxi Flap Bag), `moschino-tie-me-bag` (Moschino Tie Me Bag), `ysl-soft-niki-medium-lambskin` (YSL Soft Niki Medium in Lambskin). Цены и описания этих моделей указаны в `js/products.js` — не создавайте дубли при выводе в брендовом разделе.
+Товарный список включает двенадцать записей с товарами, добавленными для продажи: `balenciaga-bel-air-carry-all` (BALENCIAGA Bel Air Carry All Bag, золотистая фурнитура), `balenciaga-bel-air-carry-all-silver` (та же модель, серебристая фурнитура), `balenciaga-le-city` (BALENCIAGA Le City), `balenciaga-rodeo` (Balenciaga Rodeo, коричневый), `balenciaga-rodeo-alt-color` (тёмный вариант с золотистой фурнитурой), `balenciaga-rodeo-third-color` (тёмный вариант с серебристой фурнитурой), `balenciaga-rodeo-black` (чёрный вариант с золотистой фурнитурой), `chanel-maxi-flap-bag` (Chanel Maxi Flap Bag), `chanel-large-vanity-with-chain` и `chanel-large-vanity-with-chain-variant-2` (две фотоверсии Chanel Large Vanity with Chain), `moschino-tie-me-bag` (Moschino Tie Me Bag), `ysl-soft-niki-medium-lambskin` (YSL Soft Niki Medium in Lambskin). Цены и описания этих моделей указаны в `js/products.js` — не создавайте дубли при выводе в брендовом разделе.
 
 ## 12. Что нельзя выводить из демо в production без решения владельца
 

@@ -548,7 +548,7 @@
     const pictureClass = options.pictureClass || "responsive-picture";
     const imageClass = options.className ? ` class="${escapeHTML(options.className)}"` : "";
     const fetchPriority = options.fetchPriority ? ` fetchpriority="${options.fetchPriority}"` : "";
-    const avifSourceMarkup = avifSource === source
+    const avifSourceMarkup = options.avif === false || avifSource === source
       ? ""
       : `<source srcset="${escapeHTML(avifSource)}" type="image/avif">`;
     return `<picture class="${escapeHTML(pictureClass)}">${avifSourceMarkup}<img${imageClass} src="${escapeHTML(source)}" alt="${escapeHTML(alt)}" width="${width}" height="${height}" loading="${options.loading || "lazy"}" decoding="async"${fetchPriority}></picture>`;
@@ -562,7 +562,8 @@
     return responsiveImage(source, alt, {
       ...options,
       className: "product-photo",
-      pictureClass: "product-photo-picture"
+      pictureClass: "product-photo-picture",
+      avif: product.hasAvifImages !== false
     });
   }
 
@@ -1181,7 +1182,7 @@
     const brandProducts = products.filter((product) => product.brand === brand);
     const featuredProduct = brandProducts[0];
     const description = brand === "CHANEL"
-      ? "Модель Chanel Maxi Flap Bag представлена в каталоге PalBag вместе с фотографиями и видео товара."
+      ? "В каталоге представлены Chanel Maxi Flap Bag и Chanel Large Vanity with Chain. Фотографии и характеристики доступны на страницах товаров."
       : brand === "MOSCHINO"
         ? "Модель Moschino Tie Me Bag представлена в каталоге PalBag с фотографиями и указанными характеристиками."
         : brand === "SAINT LAURENT"

@@ -2,9 +2,10 @@
   "use strict";
 
   const products = window.PALBAG_PRODUCTS;
-  const reviewsByProduct = window.PALBAG_REVIEWS || {};
+  const reviewRecords = Array.isArray(window.PALBAG_REVIEWS) ? window.PALBAG_REVIEWS : [];
   const seoConfig = window.PALBAG_SEO_CONFIG;
   const productMap = new Map(products.map((product) => [product.id, product]));
+  const publishedReviews = getPublishedReviews();
   const page = document.body.dataset.page || "home";
   const pageBrand = document.body.dataset.brand || "BALENCIAGA";
   const telegramUrl = "https://t.me/almirkhialov";
@@ -158,19 +159,48 @@
     return prices.some((price) => price !== lowestPrice) ? `от ${formatPrice(lowestPrice)}` : formatPrice(lowestPrice);
   }
 
+  function isValidReviewDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(`${value}T00:00:00Z`);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }
+
+  function getPublishedReviews() {
+    const seenIds = new Set();
+    return reviewRecords.filter((review) => {
+      if (!review || review.status !== "published" || review.permissionGranted !== true) return false;
+      if (typeof review.id !== "string" || !review.id.trim()) return false;
+      const id = review.id.trim();
+      if (seenIds.has(id)) return false;
+      if (typeof review.author !== "string" || !review.author.trim()) return false;
+      if (typeof review.productId !== "string" || review.productId.trim() !== review.productId || !productMap.has(review.productId)) return false;
+      if (typeof review.text !== "string" || !review.text.trim()) return false;
+      if (!Number.isInteger(review.rating) || review.rating < 1 || review.rating > 5) return false;
+      if (!isValidReviewDate(review.date) || typeof review.purchaseVerified !== "boolean") return false;
+      seenIds.add(id);
+      return true;
+    });
+  }
+
   function getProductReviews(productId) {
-    const records = Array.isArray(reviewsByProduct[productId]) ? reviewsByProduct[productId] : [];
-    return records.filter((review) => review?.source === "customer");
+    return publishedReviews.filter((review) => review.productId === productId);
   }
 
   function getReviewSummary(productId) {
-    const reviews = getProductReviews(productId);
+    const reviews = productId ? getProductReviews(productId) : publishedReviews;
     if (!reviews.length) return { count: 0, average: null };
     const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
     return {
       count: reviews.length,
-      average: Number(average.toFixed(1))
+      average
     };
+  }
+
+  function getReviewDistribution(reviews) {
+    return [5, 4, 3, 2, 1].map((rating) => ({
+      rating,
+      count: reviews.filter((review) => review.rating === rating).length
+    }));
   }
 
   function formatReviewDate(value) {
@@ -179,6 +209,11 @@
       month: "long",
       year: "numeric"
     }).format(new Date(`${value}T12:00:00`));
+  }
+
+  function ratingStarsMarkup(rating, className = "product-rating__stars") {
+    const fill = Math.max(0, Math.min(100, rating / 5 * 100));
+    return `<span class="${escapeHTML(className)}" style="--star-fill:${fill}%" aria-hidden="true">★★★★★</span>`;
   }
 
   function productRatingMarkup(productId, className = "product-rating") {
@@ -191,9 +226,43 @@
       ? "#product-reviews"
       : `product.html?id=${encodeURIComponent(productId)}#product-reviews`;
     return `<a class="${escapeHTML(className)}" href="${href}" aria-label="${escapeHTML(`Оценка ${average} из 5, ${countLabel}`)}">
-      <span class="product-rating__stars" aria-hidden="true">★★★★★</span>
+      ${ratingStarsMarkup(summary.average)}
       <span class="product-rating__value"><strong>${average}</strong><span>${countLabel}</span></span>
     </a>`;
+  }
+
+  function reviewCardMarkup(review) {
+    const product = productMap.get(review.productId);
+    const productLabel = product?.variantLabel ? `${product.name} — ${product.variantLabel}` : product?.name || "Товар";
+    const productUrl = `product.html?id=${encodeURIComponent(review.productId)}#product-reviews`;
+    const imagePath = review.photoPermission === true && typeof review.photo === "string" && /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(review.photo)
+      ? review.photo
+      : product?.images?.[0];
+    const imageMarkup = imagePath
+      ? responsiveImage(imagePath, "", {
+          className: "product-review__image",
+          loading: "lazy",
+          avif: review.photoPermission !== true && product?.hasAvifImages !== false
+        })
+      : "";
+    const isLong = review.text.length > 240;
+
+    return `<article class="product-review" data-review-id="${escapeHTML(review.id)}">
+      <a class="product-review__product" href="${productUrl}">
+        ${imageMarkup}
+        <span>${escapeHTML(productLabel)}</span>
+      </a>
+      <header class="product-review__meta">
+        <div class="product-review__author">
+          <strong>${escapeHTML(review.author)}</strong>
+          ${review.purchaseVerified ? `<span class="product-review__verified">Покупка подтверждена</span>` : ""}
+        </div>
+        <time datetime="${escapeHTML(review.date)}">${formatReviewDate(review.date)}</time>
+      </header>
+      <div class="product-review__stars" role="img" aria-label="${escapeHTML(`Оценка: ${review.rating} из 5`)}">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</div>
+      <p class="product-review__text${isLong ? " product-review__text--collapsible" : ""}">${escapeHTML(review.text)}</p>
+      ${isLong ? `<button class="product-review__expand" type="button" data-review-expand aria-expanded="false">Читать полностью</button>` : ""}
+    </article>`;
   }
 
   function productReviewsMarkup(productId) {
@@ -231,11 +300,11 @@
         <div class="product-reviews__heading">
           <span class="eyebrow">Отзывы покупателей</span>
           <h2 class="section-title" id="product-reviews-title">Отзывы о модели</h2>
-          <p>Опубликованные отзывы покупателей о модели.</p>
+          <p>Отзывы о модели от покупателей.</p>
         </div>
         <div class="product-reviews__summary" aria-label="${escapeHTML(`Средняя оценка ${average} из 5, ${countLabel}`)}">
           <strong>${average}</strong>
-          <span class="product-reviews__stars" aria-hidden="true">★★★★★</span>
+          ${ratingStarsMarkup(summary.average, "product-reviews__stars")}
           <span>${countLabel}</span>
         </div>
       </header>
@@ -251,19 +320,76 @@
         </label>
       </div>
       <div class="product-reviews__list" aria-live="polite">
-        ${visibleReviews.map((review) => `<article class="product-review" data-review-id="${escapeHTML(review.id)}">
-          <header class="product-review__meta">
-            <strong>${escapeHTML(review.author)}</strong>
-            <time datetime="${escapeHTML(review.date)}">${formatReviewDate(review.date)}</time>
-          </header>
-          <div class="product-review__stars" aria-label="${escapeHTML(`Оценка: ${review.rating} из 5`)}">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</div>
-          <p>${escapeHTML(review.text)}</p>
-        </article>`).join("")}
+        ${visibleReviews.map(reviewCardMarkup).join("")}
       </div>
       ${visibleReviews.length < reviews.length
         ? `<button class="button button--outline product-reviews__more" type="button" data-review-more>Показать ещё ${Math.min(6, reviews.length - visibleReviews.length)}</button>`
         : ""}
     </section>`;
+  }
+
+  function reviewsPageMarkup() {
+    if (state.reviews.productId !== "all") state.reviews = { productId: "all", sort: "date-desc", visible: 6 };
+    const reviews = [...publishedReviews];
+    const summary = getReviewSummary();
+    const countLabel = `${summary.count} ${pluralRu(summary.count, ["отзыв", "отзыва", "отзывов"])}`;
+    const distribution = getReviewDistribution(reviews);
+    const orderedReviews = reviews.sort((first, second) => {
+      const dateOrder = second.date.localeCompare(first.date);
+      if (state.reviews.sort === "date-asc") return -dateOrder;
+      if (state.reviews.sort === "rating-desc") return second.rating - first.rating || dateOrder;
+      if (state.reviews.sort === "rating-asc") return first.rating - second.rating || dateOrder;
+      return dateOrder;
+    });
+    const visibleReviews = orderedReviews.slice(0, state.reviews.visible);
+
+    return `<div class="wrap reviews-page">
+      <nav class="breadcrumb" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Отзывы</span></nav>
+      <header class="page-heading reviews-page__heading">
+        <div class="page-heading__copy">
+          <span class="eyebrow">Опыт покупателей</span>
+          <h1 class="page-title">Отзывы о PalBag</h1>
+          <p>Публикуем отзывы с разрешения авторов и указываем подтверждённую покупку только после проверки заказа.</p>
+        </div>
+      </header>
+      <section class="reviews-overview" aria-labelledby="reviews-overview-title">
+        <div class="reviews-overview__score">
+          <span class="eyebrow">Общий рейтинг</span>
+          <h2 class="section-title" id="reviews-overview-title">${summary.count ? summary.average.toFixed(1).replace(".", ",") : "—"}</h2>
+          ${summary.count ? ratingStarsMarkup(summary.average, "product-reviews__stars") : ""}
+          <span>${countLabel}</span>
+        </div>
+        <div class="reviews-overview__distribution" aria-label="Распределение оценок">
+          ${distribution.map(({ rating, count }) => {
+            const percentage = summary.count ? count / summary.count * 100 : 0;
+            return `<div class="reviews-overview__row" aria-label="${rating} ${pluralRu(rating, ["звезда", "звезды", "звёзд"])}: ${count}">
+              <span>${rating} <span aria-hidden="true">★</span></span>
+              <span class="reviews-overview__track"><span style="width:${percentage}%"></span></span>
+              <span>${count}</span>
+            </div>`;
+          }).join("")}
+        </div>
+      </section>
+      <section class="reviews-page__list" aria-labelledby="reviews-list-title">
+        <div class="section-head">
+          <div class="section-head__copy"><span class="eyebrow">Мнения покупателей</span><h2 class="section-title" id="reviews-list-title">Отзывы о товарах</h2></div>
+          ${summary.count ? `<label class="reviews-page__sort">Сортировка
+            <select data-review-sort aria-label="Сортировать отзывы">
+              <option value="date-desc" ${state.reviews.sort === "date-desc" ? "selected" : ""}>Сначала новые</option>
+              <option value="date-asc" ${state.reviews.sort === "date-asc" ? "selected" : ""}>Сначала старые</option>
+              <option value="rating-desc" ${state.reviews.sort === "rating-desc" ? "selected" : ""}>Сначала выше оценка</option>
+              <option value="rating-asc" ${state.reviews.sort === "rating-asc" ? "selected" : ""}>Сначала ниже оценка</option>
+            </select>
+          </label>` : ""}
+        </div>
+        ${summary.count
+          ? `<div class="product-reviews__list reviews-page__cards" aria-live="polite">${visibleReviews.map(reviewCardMarkup).join("")}</div>
+             ${visibleReviews.length < reviews.length
+               ? `<button class="button button--outline product-reviews__more" type="button" data-review-more>Показать ещё ${Math.min(6, reviews.length - visibleReviews.length)}</button>`
+               : ""}`
+          : `<div class="reviews-page__empty"><p>Пока нет опубликованных отзывов. Здесь появятся отзывы с указанной оценкой, датой и разрешением на публикацию.</p><a class="text-link" href="catalog.html">Перейти в каталог ${icons.arrow}</a></div>`}
+      </section>
+    </div>`;
   }
 
   function getPageUrl(file) {
@@ -381,6 +507,71 @@
     if (product.description) schema.description = product.description;
     if (product.material) schema.material = product.material;
     if (product.category) schema.category = product.category;
+    const reviews = getProductReviews(product.id);
+    if (reviews.length) {
+      const summary = getReviewSummary(product.id);
+      schema.aggregateRating = {
+        "@type": "AggregateRating",
+        ratingValue: summary.average,
+        reviewCount: summary.count,
+        bestRating: 5,
+        worstRating: 1
+      };
+      schema.review = reviews.map((review) => ({
+        "@type": "Review",
+        author: { "@type": "Person", name: review.author },
+        datePublished: review.date,
+        reviewBody: review.text,
+        reviewRating: {
+          "@type": "Rating",
+          ratingValue: review.rating,
+          bestRating: 5,
+          worstRating: 1
+        }
+      }));
+    }
+    return schema;
+  }
+
+  function buildReviewsPageSchema() {
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "Отзывы покупателей о товарах PALBAG",
+      url: getPageUrl("reviews.html"),
+      inLanguage: "ru-RU"
+    };
+    if (!publishedReviews.length) return schema;
+
+    schema.mainEntity = {
+      "@type": "ItemList",
+      numberOfItems: publishedReviews.length,
+      itemListElement: publishedReviews.map((review, index) => {
+        const product = productMap.get(review.productId);
+        const productUrl = new URL(`product.html?id=${encodeURIComponent(review.productId)}`, seoConfig.siteUrl).href;
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Review",
+            author: { "@type": "Person", name: review.author },
+            datePublished: review.date,
+            reviewBody: review.text,
+            itemReviewed: {
+              "@type": "Product",
+              name: product.variantLabel ? `${product.name} — ${product.variantLabel}` : product.name,
+              url: productUrl
+            },
+            reviewRating: {
+              "@type": "Rating",
+              ratingValue: review.rating,
+              bestRating: 5,
+              worstRating: 1
+            }
+          }
+        };
+      })
+    };
     return schema;
   }
 
@@ -457,6 +648,7 @@
     const breadcrumbSchema = buildBreadcrumbSchema(canonicalUrl);
     if (breadcrumbSchema) setJsonLd("palbag-breadcrumb-schema", breadcrumbSchema);
     if (product) setJsonLd("palbag-product-schema", buildProductSchema(product, canonicalUrl));
+    if (page === "reviews") setJsonLd("palbag-reviews-schema", buildReviewsPageSchema());
   }
 
   function pluralRu(count, forms) {
@@ -708,6 +900,7 @@
             <a href="saint-laurent.html">SAINT LAURENT</a>
             <a href="about.html">О бренде</a>
             <a href="delivery.html">Доставка и оплата</a>
+            <a href="reviews.html">Отзывы</a>
             <a href="contacts.html">Контакты</a>
             <a href="favorites.html">Избранное</a>
           </div>
@@ -746,6 +939,7 @@
           <h2>Покупателям</h2>
           <a href="delivery.html">Доставка и оплата</a>
           <a href="delivery.html#returns">Возврат</a>
+          <a href="reviews.html">Отзывы</a>
           <a href="about.html">О бренде</a>
           <a href="contacts.html">Контакты</a>
         </nav>
@@ -1470,6 +1664,9 @@
     } else if (page === "contacts") {
       main.innerHTML = contactsMarkup();
       document.getElementById("overlay-root").innerHTML = "";
+    } else if (page === "reviews") {
+      main.innerHTML = reviewsPageMarkup();
+      document.getElementById("overlay-root").innerHTML = "";
     }
     updateSeo(productForSeo, productNotFound);
     if (page === "product") observeProductVideos();
@@ -1691,6 +1888,16 @@
     if (target.closest("[data-review-more]")) {
       state.reviews.visible += 6;
       render();
+      return;
+    }
+    const reviewExpand = target.closest("[data-review-expand]");
+    if (reviewExpand) {
+      const reviewText = reviewExpand.closest(".product-review")?.querySelector(".product-review__text");
+      if (!reviewText) return;
+      const isExpanded = reviewExpand.getAttribute("aria-expanded") === "true";
+      reviewExpand.setAttribute("aria-expanded", String(!isExpanded));
+      reviewExpand.textContent = isExpanded ? "Читать полностью" : "Свернуть";
+      reviewText.classList.toggle("is-expanded", !isExpanded);
       return;
     }
     const menuToggle = target.closest("[data-menu-toggle]");

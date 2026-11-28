@@ -62,6 +62,12 @@
         image: "assets/saint-laurent/ysl-soft-niki-01.jpeg",
         indexable: true
       },
+      "reviews.html": {
+        title: "Отзывы покупателей о товарах PALBAG",
+        description: "Читайте опубликованные отзывы покупателей о товарах PALBAG. Рейтинги формируются только по отзывам с подтверждёнными данными и разрешением на публикацию.",
+        image: "assets/balenciaga/lookbook-carry-all-01.jpg",
+        indexable: true
+      },
       "product.html": {
         title: "Товары PALBAG — информация о моделях",
         description: "Карточки товаров PALBAG: фотографии, цены и указанные характеристики моделей.",

@@ -432,12 +432,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .newsletter-form input::placeholder { color: #c9c6c0; }
 .newsletter-form button { height: 56px; padding: 0 4px 0 20px; border: 0; background: transparent; color: #fff; cursor: pointer; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; }
 .newsletter small { max-width: 420px; color: #a9a6a0; font-size: 11px; line-height: 1.6; }
-.home-social { padding-bottom: 140px; }
-.home-social .section-head { margin-bottom: 48px; }
-.home-social__links { display: flex; gap: 32px; }
-.social-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.social-grid picture { display: block; width: 100%; aspect-ratio: 1; }
-.social-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .product-reviews__header { display: flex; align-items: end; justify-content: space-between; gap: 36px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
 .product-reviews__heading { max-width: 620px; }
 .product-reviews__heading .section-title { margin: 10px 0; }
@@ -482,6 +476,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .product-reviews__general-header .section-title { margin: 9px 0 0; font-size: 30px; }
 .product-reviews__general-note { margin: 12px 0 20px; color: var(--mute); font-size: 11px; line-height: 1.6; }
 .product-reviews__general-list .product-review--store { background: #fff; }
+.product-reviews__invitation { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 28px; padding: 26px 30px; border-left: 2px solid #8a5a3c; background: var(--milk); }
+.product-reviews__invitation .section-title { margin: 8px 0; font-size: 30px; }
+.product-reviews__invitation p { max-width: 560px; margin: 0; color: var(--mute); font-size: 12px; line-height: 1.7; }
+.product-reviews__invitation .button { flex: 0 0 auto; }
 .reviews-page { padding-bottom: 120px; }
 .reviews-page__heading { padding-block: 22px 46px; }
 .reviews-page__heading .page-heading__copy { max-width: 760px; }
@@ -946,9 +944,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .newsletter-form { flex-direction: column; gap: 12px; border-bottom: 0; }
   .newsletter-form input { width: 100%; height: 52px; padding-inline: 16px; border: 1px solid #8f8b84; }
   .newsletter-form button { height: 52px; padding: 0; background: #fff; color: var(--ink); }
-  .home-social { padding-bottom: 72px; }
-  .home-social__links { gap: 24px; }
-  .social-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .story-band { grid-template-columns: minmax(0, 1fr); overflow: hidden; }
   .story-band__copy { min-width: 0; }
   .story-band__art { order: 0; }
@@ -967,6 +962,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .product-reviews__general { margin-top: 36px; padding-top: 24px; }
   .product-reviews__general-header { align-items: flex-start; flex-direction: column; gap: 14px; }
   .product-reviews__general-header .section-title { font-size: 26px; }
+  .product-reviews__invitation { align-items: stretch; flex-direction: column; gap: 18px; padding: 22px 20px; }
+  .product-reviews__invitation .section-title { font-size: 27px; }
+  .product-reviews__invitation .button { width: 100%; }
   .reviews-page { padding-bottom: 72px; }
   .reviews-page__heading { padding-bottom: 30px; }
   .reviews-page__heading .page-heading__copy > p { font-size: 12px; }

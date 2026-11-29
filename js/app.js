@@ -316,6 +316,17 @@
     </section>`;
   }
 
+  function reviewInvitationMarkup() {
+    return `<aside class="product-reviews__invitation" aria-labelledby="product-review-invitation-title">
+      <div>
+        <span class="eyebrow">Подарок за отзыв</span>
+        <h3 class="section-title" id="product-review-invitation-title">Получите скидку 5%</h3>
+        <p>Поделитесь честным впечатлением о покупке в Telegram. Скидка предоставляется за отзыв и не зависит от его оценки.</p>
+      </div>
+      <a class="button" href="${telegramUrl}" target="_blank" rel="noopener noreferrer">Написать отзыв ${icons.arrow}</a>
+    </aside>`;
+  }
+
   function productReviewsMarkup(productId) {
     const reviews = getProductReviews(productId);
     const summary = getReviewSummary(productId);
@@ -324,17 +335,16 @@
       const average = summary.count ? summary.average.toFixed(1).replace(".", ",") : "";
       const countLabel = summary.count ? productRatingCountLabel(summary) : "";
       const aggregateNote = summary.count
-        ? `Рейтинг модели — ${average} из 5 (${countLabel}). Ниже — общие отзывы о магазине, не привязанные к этой модели.`
-        : "Оценки этой модели пока не переданы. Ниже — общие отзывы о магазине, не привязанные к этой модели.";
-      const emptyState = `<div class="product-reviews__empty">
-        <p>${summary.count ? "Здесь показаны агрегированные оценки модели." : "Пока нет опубликованных отзывов об этой модели."}</p>
-        <a class="text-link" href="${telegramUrl}" target="_blank" rel="noopener noreferrer">Связаться с магазином ${icons.arrow}</a>
+        ? `Рейтинг модели — ${average} из 5 (${countLabel}).`
+        : "Рейтинг модели пока не указан.";
+      const emptyState = generalReviewsMarkup ? "" : `<div class="product-reviews__empty">
+        <p>Текстовых отзывов об этой модели пока нет.</p>
       </div>`;
       return `<section class="product-reviews product-reviews--summary-only section wrap" id="product-reviews" aria-labelledby="product-reviews-title">
         <header class="product-reviews__header">
           <div class="product-reviews__heading">
-            <span class="eyebrow">${summary.count ? "Оценки покупателей" : "Отзывы покупателей"}</span>
-            <h2 class="section-title" id="product-reviews-title">Отзывы о модели</h2>
+            <span class="eyebrow">${summary.count ? "Оценки модели" : "Мнения покупателей"}</span>
+            <h2 class="section-title" id="product-reviews-title">Отзывы покупателей</h2>
             <p>${aggregateNote}</p>
           </div>
           ${summary.count ? `<div class="product-reviews__summary product-reviews__summary--aggregate" aria-label="${escapeHTML(`Средняя оценка ${average} из 5, ${countLabel}`)}">
@@ -345,6 +355,7 @@
           </div>` : ""}
         </header>
         ${generalReviewsMarkup || emptyState}
+        ${reviewInvitationMarkup()}
       </section>`;
     }
 
@@ -390,6 +401,7 @@
         ? `<button class="button button--outline product-reviews__more" type="button" data-review-more>Показать ещё ${Math.min(6, reviews.length - visibleReviews.length)}</button>`
         : ""}
       ${generalReviewsMarkup}
+      ${reviewInvitationMarkup()}
     </section>`;
   }
 
@@ -1208,20 +1220,6 @@
             <button type="submit">Подписаться</button>
           </form>
           <small>Нажимая «Подписаться», вы соглашаетесь с политикой конфиденциальности.</small>
-        </div>
-      </section>
-      <section class="home-section home-social wrap reveal">
-        <div class="section-head">
-          <div class="section-head__copy"><span class="eyebrow">Социальные сети</span><h2 class="section-title">PalBag в Telegram и VK</h2></div>
-          <div class="home-social__links"><a class="text-link" href="${telegramUrl}">Telegram</a><a class="text-link" href="https://vk.com/">VK</a></div>
-        </div>
-        <div class="social-grid" aria-label="Коллекция PalBag">
-          ${responsiveImage("assets/balenciaga/lookbook-carry-all-01.jpg", "BALENCIAGA Bel Air Carry All Bag")}
-          ${responsiveImage("assets/balenciaga/le-city-02.jpeg", "BALENCIAGA Le City")}
-          ${responsiveImage("assets/chanel/chanel-maxi-flap-02-back.jpeg", "Chanel Maxi Flap Bag")}
-          ${responsiveImage("assets/moschino/moschino-tie-me-02-side.jpeg", "Moschino Tie Me Bag")}
-          ${responsiveImage("assets/saint-laurent/ysl-soft-niki-02.jpeg", "YSL Soft Niki Medium in Lambskin")}
-          ${responsiveImage("assets/balenciaga/rodeo-02.jpeg", "Balenciaga Rodeo")}
         </div>
       </section>`;
   }

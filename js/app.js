@@ -301,15 +301,11 @@
     const reviews = getStoreReviews();
     if (!reviews.length) return "";
     const countLabel = `${reviews.length} ${pluralRu(reviews.length, ["отзыв", "отзыва", "отзывов"])}`;
-    return `<section class="product-reviews__general" aria-labelledby="product-general-reviews-title">
+    return `<section class="product-reviews__general" aria-label="Отзывы о магазине">
       <header class="product-reviews__general-header">
-        <div>
-          <span class="eyebrow">Отзывы о магазине</span>
-          <h3 class="section-title" id="product-general-reviews-title">Общие отзывы покупателей</h3>
-        </div>
+        <span class="eyebrow">Отзывы о магазине</span>
         <a class="text-link" href="reviews.html">Все ${countLabel} ${icons.arrow}</a>
       </header>
-      <p class="product-reviews__general-note">Эти отзывы — о магазине в целом, они не привязаны к конкретной модели.</p>
       <div class="product-reviews__list product-reviews__general-list">
         ${reviews.slice(0, 3).map((review) => reviewCardMarkup(review)).join("")}
       </div>
@@ -1071,7 +1067,7 @@
         </nav>
       </div>
       <div class="wrap footer-bottom">
-        <span>© 2026 PalBag, palbag.ru · Демонстрационный прототип</span>
+        <span>© 2026 PalBag, palbag.ru</span>
         <div><a href="#privacy">Политика конфиденциальности</a><a href="#terms">Пользовательское соглашение</a></div>
       </div>
     </div>`;
@@ -1206,7 +1202,7 @@
       <section class="home-promises wrap reveal" aria-label="Преимущества PalBag">
         <div class="home-promise">${icons.truck}<h3>Доставка по России</h3><p>Курьером и в пункты выдачи.</p></div>
         <div class="home-promise">${icons.return}<h3>Возврат по закону</h3><p>Сроки и порядок возврата описаны в правилах магазина.</p></div>
-        <div class="home-promise">${icons.lock}<h3>Безопасная оплата</h3><p>Картой, через СБП или при получении.</p></div>
+        <div class="home-promise">${icons.lock}<h3>Безопасная оплата</h3><p>Способ оплаты уточняйте у менеджера.</p></div>
         <div class="home-promise">${icons.gift}<h3>Фирменная упаковка</h3><p>Коробка и пыльник в комплекте.</p></div>
       </section>
       <section class="newsletter-section reveal">
@@ -1457,7 +1453,7 @@
           <div class="product-accordion">
             <details open><summary>Доставка</summary><p>Доставляем по России курьером и в пункты выдачи. Срок — 2–5 дней, бесплатно от 20 000 ₽.</p></details>
             <details><summary>Возврат</summary><p>Сроки и условия возврата — в разделе <a href="delivery.html#returns">«Возврат и обмен»</a>.</p></details>
-            <details><summary>Оплата</summary><p>Картой, через СБП или при получении. Оплата в этом прототипе демонстрационная.</p></details>
+            <details><summary>Оплата</summary><p>Оплата в этом прототипе демонстрационная.</p></details>
           </div>
         </section>
       </div>

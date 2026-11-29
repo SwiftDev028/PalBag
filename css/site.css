@@ -477,6 +477,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .product-review__text--collapsible.is-expanded { max-height: 50rem; }
 .product-review__expand { justify-self: start; padding: 0; border: 0; border-bottom: 1px solid currentColor; background: transparent; color: var(--mute); cursor: pointer; font: inherit; font-size: 10px; }
 .product-reviews__more { display: block; min-width: 190px; margin: 24px auto 0; }
+.product-reviews__general { margin-top: 48px; padding-top: 30px; border-top: 1px solid var(--line); }
+.product-reviews__general-header { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+.product-reviews__general-header .section-title { margin: 9px 0 0; font-size: 30px; }
+.product-reviews__general-note { margin: 12px 0 20px; color: var(--mute); font-size: 11px; line-height: 1.6; }
+.product-reviews__general-list .product-review--store { background: #fff; }
 .reviews-page { padding-bottom: 120px; }
 .reviews-page__heading { padding-block: 22px 46px; }
 .reviews-page__heading .page-heading__copy { max-width: 760px; }
@@ -959,6 +964,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .product-reviews__toolbar label { width: 100%; justify-content: space-between; }
   .product-reviews__toolbar select { max-width: 65%; }
   .product-reviews__list { grid-template-columns: 1fr; }
+  .product-reviews__general { margin-top: 36px; padding-top: 24px; }
+  .product-reviews__general-header { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .product-reviews__general-header .section-title { font-size: 26px; }
   .reviews-page { padding-bottom: 72px; }
   .reviews-page__heading { padding-bottom: 30px; }
   .reviews-page__heading .page-heading__copy > p { font-size: 12px; }

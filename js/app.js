@@ -196,6 +196,10 @@
     return publishedReviews.filter((review) => review.productId === productId);
   }
 
+  function getStoreReviews() {
+    return publishedReviews.filter((review) => review.scope === "store" && review.productId === null);
+  }
+
   function getReviewSummary(productId) {
     const reviews = productId ? getProductReviews(productId) : ratedReviews;
     if (!reviews.length && productId) {
@@ -293,15 +297,39 @@
     </article>`;
   }
 
+  function storeReviewPreviewMarkup() {
+    const reviews = getStoreReviews();
+    if (!reviews.length) return "";
+    const countLabel = `${reviews.length} ${pluralRu(reviews.length, ["отзыв", "отзыва", "отзывов"])}`;
+    return `<section class="product-reviews__general" aria-labelledby="product-general-reviews-title">
+      <header class="product-reviews__general-header">
+        <div>
+          <span class="eyebrow">Отзывы о магазине</span>
+          <h3 class="section-title" id="product-general-reviews-title">Общие отзывы покупателей</h3>
+        </div>
+        <a class="text-link" href="reviews.html">Все ${countLabel} ${icons.arrow}</a>
+      </header>
+      <p class="product-reviews__general-note">Эти отзывы — о магазине в целом, они не привязаны к конкретной модели.</p>
+      <div class="product-reviews__list product-reviews__general-list">
+        ${reviews.slice(0, 3).map((review) => reviewCardMarkup(review)).join("")}
+      </div>
+    </section>`;
+  }
+
   function productReviewsMarkup(productId) {
     const reviews = getProductReviews(productId);
     const summary = getReviewSummary(productId);
+    const generalReviewsMarkup = storeReviewPreviewMarkup();
     if (!reviews.length) {
       const average = summary.count ? summary.average.toFixed(1).replace(".", ",") : "";
       const countLabel = summary.count ? productRatingCountLabel(summary) : "";
       const aggregateNote = summary.count
-        ? `Рейтинг модели — ${average} из 5 на основе ${countLabel}. Отдельные текстовые отзывы к этим оценкам не размещены.`
-        : "Пока нет опубликованных отзывов об этой модели.";
+        ? `Рейтинг модели — ${average} из 5 (${countLabel}). Ниже — общие отзывы о магазине, не привязанные к этой модели.`
+        : "Оценки этой модели пока не переданы. Ниже — общие отзывы о магазине, не привязанные к этой модели.";
+      const emptyState = `<div class="product-reviews__empty">
+        <p>${summary.count ? "Здесь показаны агрегированные оценки модели." : "Пока нет опубликованных отзывов об этой модели."}</p>
+        <a class="text-link" href="${telegramUrl}" target="_blank" rel="noopener noreferrer">Связаться с магазином ${icons.arrow}</a>
+      </div>`;
       return `<section class="product-reviews product-reviews--summary-only section wrap" id="product-reviews" aria-labelledby="product-reviews-title">
         <header class="product-reviews__header">
           <div class="product-reviews__heading">
@@ -316,10 +344,7 @@
             <span>${countLabel}</span>
           </div>` : ""}
         </header>
-        <div class="product-reviews__empty">
-          <p>${summary.count ? "Здесь показаны агрегированные оценки; тексты отзывов покупателей не переданы." : "Хотите поделиться впечатлением о покупке? Напишите нам в Telegram."}</p>
-          <a class="text-link" href="${telegramUrl}" target="_blank" rel="noopener noreferrer">Связаться с магазином ${icons.arrow}</a>
-        </div>
+        ${generalReviewsMarkup || emptyState}
       </section>`;
     }
 
@@ -364,6 +389,7 @@
       ${visibleReviews.length < reviews.length
         ? `<button class="button button--outline product-reviews__more" type="button" data-review-more>Показать ещё ${Math.min(6, reviews.length - visibleReviews.length)}</button>`
         : ""}
+      ${generalReviewsMarkup}
     </section>`;
   }
 

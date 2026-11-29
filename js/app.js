@@ -1028,7 +1028,7 @@
           </div>
         </div>
         <div class="menu-aside">
-          <div class="menu-aside__art">${responsiveImage("assets/moschino/moschino-tie-me-01-front.jpeg", "Moschino Tie Me Bag", { loading: "lazy" })}</div>
+          <div class="menu-aside__art">${responsiveImage("assets/moschino/moschino-tie-me-leather-01.jpeg", "Moschino Tie Me Bag", { loading: "lazy", avif: false })}</div>
           <div class="menu-aside__copy">
             <span class="eyebrow">Вещи на каждый день</span>
             <p>Форма, которая остаётся актуальной.</p>
@@ -1169,11 +1169,11 @@
         </div>
       </section>
       <section class="brand-editorial brand-editorial--home wrap reveal">
-        <div class="brand-editorial__media">${responsiveImage("assets/moschino/moschino-tie-me-01-front.jpeg", "Moschino Tie Me Bag")}</div>
+        <div class="brand-editorial__media">${responsiveImage("assets/moschino/moschino-tie-me-leather-01.jpeg", "Moschino Tie Me Bag", { avif: false })}</div>
         <div class="brand-editorial__copy">
           <span class="eyebrow">Дизайнерские марки · MOSCHINO</span>
           <h2 class="section-title">MOSCHINO</h2>
-          <p>Moschino Tie Me Bag — натуральная замша и выразительная форма.</p>
+          <p>Moschino Tie Me Bag — натуральная кожа и выразительная форма.</p>
           <a class="button" href="moschino.html">Открыть коллекцию ${icons.arrow}</a>
         </div>
       </section>
@@ -1326,7 +1326,7 @@
             <a class="text-link" href="chanel.html">Перейти в CHANEL ${icons.arrow}</a>
           </div>
           <div class="brand-catalog-promo">
-            ${responsiveImage("assets/moschino/moschino-tie-me-01-front.jpeg", "Moschino Tie Me Bag")}
+            ${responsiveImage("assets/moschino/moschino-tie-me-leather-01.jpeg", "Moschino Tie Me Bag", { avif: false })}
             <div><span class="eyebrow">MOSCHINO</span><p>Откройте отдельную коллекцию бренда.</p></div>
             <a class="text-link" href="moschino.html">Перейти в MOSCHINO ${icons.arrow}</a>
           </div>
@@ -1491,7 +1491,7 @@
     return `<div class="wrap">
       <nav class="breadcrumb" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">/</span><a href="catalog.html">Каталог</a><span aria-hidden="true">/</span><span aria-current="page">${escapeHTML(brand)}</span></nav>
       <section class="brand-editorial brand-category-hero reveal">
-        <div class="brand-editorial__media">${featuredProduct?.campaignImage ? responsiveImage(featuredProduct.campaignImage, `Реплика AAA ${featuredProduct.name}`, { loading: "eager", fetchPriority: "high" }) : ""}</div>
+        <div class="brand-editorial__media">${featuredProduct?.campaignImage ? responsiveImage(featuredProduct.campaignImage, `Реплика AAA ${featuredProduct.name}`, { loading: "eager", fetchPriority: "high", avif: featuredProduct.hasAvifImages !== false }) : ""}</div>
         <div class="brand-editorial__copy">
           <span class="eyebrow">Каталог реплик AAA</span>
           <h1 class="page-title">Реплики AAA ${escapeHTML(brand)}</h1>

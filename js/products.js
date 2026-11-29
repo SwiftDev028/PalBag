@@ -380,34 +380,25 @@ window.PALBAG_PRODUCTS = [
     brand: "MOSCHINO",
     category: "MOSCHINO",
     type: "shoulder",
-    price: 13000,
+    price: 15000,
     oldPrice: null,
     badge: "MOSCHINO",
     swatches: [],
-    sizes: [{ name: "One size", price: 13000 }],
+    sizes: [{ name: "One size", price: 15000 }],
     hideSizeOption: true,
     showStockInfo: false,
-    minimalDetails: false,
-    material: "Натуральная замша",
-    depth: "14 см",
-    width: "36 см",
-    height: "18 см",
+    minimalDetails: true,
+    material: "Натуральная кожа",
+    description: "Moschino Tie Me Bag из натуральной кожи.",
     specifications: [
-      ["Материал", "Натуральная замша"],
-      ["Depth", "14 см"],
-      ["Width", "36 см"],
-      ["Height", "18 см"]
+      ["Материал", "Натуральная кожа"]
     ],
-    campaignImage: "assets/moschino/moschino-tie-me-01-front.jpeg",
+    hasAvifImages: false,
+    campaignImage: "assets/moschino/moschino-tie-me-leather-01.jpeg",
     images: [
-      "assets/moschino/moschino-tie-me-01-front.jpeg",
-      "assets/moschino/moschino-tie-me-02-side.jpeg",
-      "assets/moschino/moschino-tie-me-03-back.jpeg",
-      "assets/moschino/moschino-tie-me-04-detail.jpeg",
-      "assets/moschino/moschino-tie-me-05-material.jpeg",
-      "assets/moschino/moschino-tie-me-06-interior.jpeg",
-      "assets/moschino/moschino-tie-me-07-interior-detail.jpeg",
-      "assets/moschino/moschino-tie-me-08-closure.jpeg"
+      "assets/moschino/moschino-tie-me-leather-01.jpeg",
+      "assets/moschino/moschino-tie-me-leather-02.jpeg",
+      "assets/moschino/moschino-tie-me-leather-03.jpeg"
     ]
   },
   {

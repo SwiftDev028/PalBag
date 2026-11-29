@@ -33,9 +33,9 @@
         indexable: true
       },
       "moschino.html": {
-        title: "Реплика MOSCHINO Tie Me Bag AAA — цена и фото | PalBag",
-        description: "Реплика AAA Moschino Tie Me Bag из натуральной замши. Смотрите фотографии, размеры и цену модели в каталоге PalBag.",
-        image: "assets/moschino/moschino-tie-me-01-front.jpeg",
+        title: "Реплика MOSCHINO Tie Me Bag AAA — 15 000 ₽ | PalBag",
+        description: "Реплика AAA Moschino Tie Me Bag из натуральной кожи. Цена 15 000 ₽; фотографии модели — в каталоге PalBag.",
+        image: "assets/moschino/moschino-tie-me-leather-01.jpeg",
         indexable: true
       },
       "saint-laurent.html": {
@@ -53,7 +53,7 @@
       "delivery.html": {
         title: "Доставка, оплата и возврат — PALBAG",
         description: "Информация о доставке, оплате и возврате товаров PALBAG. Ознакомьтесь со сроками, условиями и порядком обращения по вопросам заказа.",
-        image: "assets/moschino/moschino-tie-me-01-front.jpeg",
+        image: "assets/moschino/moschino-tie-me-leather-01.jpeg",
         indexable: true
       },
       "contacts.html": {

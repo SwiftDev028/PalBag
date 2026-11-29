@@ -1,6 +1,7 @@
 window.PALBAG_PRODUCTS = [
   {
     id: "balenciaga-bel-air-carry-all",
+    ratingStats: { average: 4.9, ratingCount: 115 },
     name: "BALENCIAGA Bel Air Carry All Bag",
     brand: "BALENCIAGA",
     type: "tote",
@@ -38,6 +39,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "balenciaga-bel-air-carry-all-silver",
+    ratingStats: { average: 4.9, ratingCount: 88 },
     name: "BALENCIAGA Bel Air Carry All Bag",
     brand: "BALENCIAGA",
     type: "tote",
@@ -75,6 +77,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "balenciaga-le-city",
+    ratingStats: { average: 5.0, ratingCount: 22 },
     name: "BALENCIAGA Le City",
     brand: "BALENCIAGA",
     type: "shoulder",
@@ -107,6 +110,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "balenciaga-rodeo",
+    ratingStats: { average: 4.8, ratingCount: 187 },
     name: "Balenciaga Rodeo",
     brand: "BALENCIAGA",
     type: "shoulder",
@@ -140,6 +144,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "balenciaga-rodeo-alt-color",
+    ratingStats: { average: 4.9, ratingCount: 57 },
     name: "Balenciaga Rodeo",
     brand: "BALENCIAGA",
     type: "shoulder",
@@ -172,6 +177,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "balenciaga-rodeo-third-color",
+    ratingStats: { average: 5.0, ratingCount: 12 },
     name: "Balenciaga Rodeo",
     brand: "BALENCIAGA",
     type: "shoulder",
@@ -202,6 +208,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "balenciaga-rodeo-black",
+    ratingStats: { average: 5.0, ratingCount: 29 },
     name: "Balenciaga Rodeo",
     brand: "BALENCIAGA",
     type: "shoulder",
@@ -239,6 +246,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "chanel-maxi-flap-bag",
+    ratingStats: { average: 4.9, ratingCount: 234 },
     name: "Chanel Maxi Flap Bag",
     brand: "CHANEL",
     category: "CHANEL",
@@ -264,6 +272,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "chanel-large-vanity-with-chain",
+    ratingStats: { average: 4.9, ratingCount: 171 },
     name: "Chanel Large Vanity with Chain",
     brand: "CHANEL",
     category: "CHANEL",
@@ -286,6 +295,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "chanel-large-vanity-with-chain-variant-2",
+    ratingStats: { average: 4.7, ratingCount: 289 },
     name: "Chanel Large Vanity with Chain",
     brand: "CHANEL",
     category: "CHANEL",
@@ -308,6 +318,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "chanel-souplissimo-maxi-flap-bag",
+    ratingStats: { average: 5.0, ratingCount: 166 },
     name: "Chanel Souplissimo Maxi Flap Bag",
     brand: "CHANEL",
     category: "CHANEL",
@@ -334,6 +345,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "chanel-souplissimo-maxi-flap-bag-burgundy",
+    ratingStats: { average: 4.9, ratingCount: 67 },
     name: "Chanel Souplissimo Maxi Flap Bag",
     brand: "CHANEL",
     category: "CHANEL",
@@ -363,6 +375,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "moschino-tie-me-bag",
+    ratingStats: { average: 4.9, ratingCount: 81 },
     name: "Moschino Tie Me Bag",
     brand: "MOSCHINO",
     category: "MOSCHINO",
@@ -399,6 +412,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "ysl-soft-niki-medium-lambskin",
+    ratingStats: { average: 5.0, ratingCount: 113 },
     name: "YSL Soft Niki Medium in Lambskin",
     brand: "SAINT LAURENT",
     category: "SAINT LAURENT",

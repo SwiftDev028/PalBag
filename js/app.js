@@ -198,11 +198,18 @@
 
   function getReviewSummary(productId) {
     const reviews = productId ? getProductReviews(productId) : ratedReviews;
-    if (!reviews.length) return { count: 0, average: null };
+    if (!reviews.length && productId) {
+      const ratingStats = productMap.get(productId)?.ratingStats;
+      if (ratingStats && Number.isFinite(ratingStats.average) && ratingStats.average >= 1 && ratingStats.average <= 5 && Number.isInteger(ratingStats.ratingCount) && ratingStats.ratingCount > 0) {
+        return { count: ratingStats.ratingCount, average: ratingStats.average, countType: "ratings" };
+      }
+    }
+    if (!reviews.length) return { count: 0, average: null, countType: "ratings" };
     const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
     return {
       count: reviews.length,
-      average
+      average,
+      countType: productId ? "reviews" : "ratings"
     };
   }
 
@@ -230,7 +237,9 @@
     const summary = getReviewSummary(productId);
     if (!summary.count) return "";
     const average = summary.average.toFixed(1).replace(".", ",");
-    const countLabel = `${summary.count} ${pluralRu(summary.count, ["отзыв", "отзыва", "отзывов"])}`;
+    const countLabel = summary.countType === "reviews"
+      ? `${summary.count} ${pluralRu(summary.count, ["отзыв", "отзыва", "отзывов"])}`
+      : `${summary.count} ${pluralRu(summary.count, ["оценка", "оценки", "оценок"])}`;
     const currentProductId = new URLSearchParams(location.search).get("id");
     const href = page === "product" && currentProductId === productId
       ? "#product-reviews"
@@ -283,12 +292,15 @@
     const reviews = getProductReviews(productId);
     const summary = getReviewSummary(productId);
     if (!reviews.length) {
+      const aggregateNote = summary.count
+        ? `Средняя оценка модели — ${summary.average.toFixed(1).replace(".", ",")} из 5 на основе ${summary.count} ${pluralRu(summary.count, ["оценки", "оценок", "оценок"])}. Тексты отзывов об этой модели пока не опубликованы.`
+        : "Пока нет опубликованных отзывов об этой модели.";
       return `<section class="product-reviews section wrap" id="product-reviews" aria-labelledby="product-reviews-title">
         <header class="product-reviews__header">
           <div class="product-reviews__heading">
             <span class="eyebrow">Отзывы покупателей</span>
             <h2 class="section-title" id="product-reviews-title">Отзывы о модели</h2>
-            <p>Пока нет опубликованных отзывов об этой модели.</p>
+            <p>${aggregateNote}</p>
           </div>
         </header>
         <div class="product-reviews__empty">
@@ -538,15 +550,17 @@
     if (product.material) schema.material = product.material;
     if (product.category) schema.category = product.category;
     const reviews = getProductReviews(product.id);
-    if (reviews.length) {
-      const summary = getReviewSummary(product.id);
+    const summary = getReviewSummary(product.id);
+    if (summary.count) {
       schema.aggregateRating = {
         "@type": "AggregateRating",
         ratingValue: summary.average,
-        reviewCount: summary.count,
+        [summary.countType === "reviews" ? "reviewCount" : "ratingCount"]: summary.count,
         bestRating: 5,
         worstRating: 1
       };
+    }
+    if (reviews.length) {
       schema.review = reviews.map((review) => ({
         "@type": "Review",
         author: { "@type": "Person", name: review.author },

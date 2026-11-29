@@ -233,13 +233,18 @@
     return `<span class="${escapeHTML(className)}" style="--star-fill:${fill}%" aria-hidden="true">★★★★★</span>`;
   }
 
+  function productRatingCountLabel(summary) {
+    const forms = summary.countType === "reviews"
+      ? ["отзыв", "отзыва", "отзывов"]
+      : ["оценка", "оценки", "оценок"];
+    return `${summary.count} ${pluralRu(summary.count, forms)}`;
+  }
+
   function productRatingMarkup(productId, className = "product-rating") {
     const summary = getReviewSummary(productId);
     if (!summary.count) return "";
     const average = summary.average.toFixed(1).replace(".", ",");
-    const countLabel = summary.countType === "reviews"
-      ? `${summary.count} ${pluralRu(summary.count, ["отзыв", "отзыва", "отзывов"])}`
-      : `${summary.count} ${pluralRu(summary.count, ["оценка", "оценки", "оценок"])}`;
+    const countLabel = productRatingCountLabel(summary);
     const currentProductId = new URLSearchParams(location.search).get("id");
     const href = page === "product" && currentProductId === productId
       ? "#product-reviews"
@@ -292,19 +297,27 @@
     const reviews = getProductReviews(productId);
     const summary = getReviewSummary(productId);
     if (!reviews.length) {
+      const average = summary.count ? summary.average.toFixed(1).replace(".", ",") : "";
+      const countLabel = summary.count ? productRatingCountLabel(summary) : "";
       const aggregateNote = summary.count
-        ? `Средняя оценка модели — ${summary.average.toFixed(1).replace(".", ",")} из 5 на основе ${summary.count} ${pluralRu(summary.count, ["оценки", "оценок", "оценок"])}. Тексты отзывов об этой модели пока не опубликованы.`
+        ? `Рейтинг модели — ${average} из 5 на основе ${countLabel}. Отдельные текстовые отзывы к этим оценкам не размещены.`
         : "Пока нет опубликованных отзывов об этой модели.";
-      return `<section class="product-reviews section wrap" id="product-reviews" aria-labelledby="product-reviews-title">
+      return `<section class="product-reviews product-reviews--summary-only section wrap" id="product-reviews" aria-labelledby="product-reviews-title">
         <header class="product-reviews__header">
           <div class="product-reviews__heading">
-            <span class="eyebrow">Отзывы покупателей</span>
+            <span class="eyebrow">${summary.count ? "Оценки покупателей" : "Отзывы покупателей"}</span>
             <h2 class="section-title" id="product-reviews-title">Отзывы о модели</h2>
             <p>${aggregateNote}</p>
           </div>
+          ${summary.count ? `<div class="product-reviews__summary product-reviews__summary--aggregate" aria-label="${escapeHTML(`Средняя оценка ${average} из 5, ${countLabel}`)}">
+            <span class="eyebrow">Рейтинг модели</span>
+            <strong>${average}</strong>
+            ${ratingStarsMarkup(summary.average, "product-reviews__stars")}
+            <span>${countLabel}</span>
+          </div>` : ""}
         </header>
         <div class="product-reviews__empty">
-          <p>Хотите поделиться впечатлением о покупке? Напишите нам в Telegram.</p>
+          <p>${summary.count ? "Здесь показаны агрегированные оценки; тексты отзывов покупателей не переданы." : "Хотите поделиться впечатлением о покупке? Напишите нам в Telegram."}</p>
           <a class="text-link" href="${telegramUrl}" target="_blank" rel="noopener noreferrer">Связаться с магазином ${icons.arrow}</a>
         </div>
       </section>`;
@@ -319,7 +332,7 @@
     });
     const visibleReviews = orderedReviews.slice(0, state.reviews.visible);
     const average = summary.average.toFixed(1).replace(".", ",");
-    const countLabel = `${summary.count} ${pluralRu(summary.count, ["отзыв", "отзыва", "отзывов"])}`;
+    const countLabel = productRatingCountLabel(summary);
 
     return `<section class="product-reviews section wrap" id="product-reviews" aria-labelledby="product-reviews-title">
       <header class="product-reviews__header">
@@ -360,6 +373,7 @@
     const summary = getReviewSummary();
     const countLabel = `${reviews.length} ${pluralRu(reviews.length, ["отзыв", "отзыва", "отзывов"])}`;
     const distribution = getReviewDistribution(ratedReviews);
+    const ratedProductCount = products.filter((product) => product.ratingStats?.ratingCount > 0).length;
     const hasDatedReviews = reviews.some((review) => isValidReviewDate(review.date));
     const hasRatedReviews = reviews.some((review) => isValidReviewRating(review.rating));
     const orderedReviews = reviews.sort((first, second) => {
@@ -392,15 +406,15 @@
           <p>Публикуем отзывы с разрешения авторов и указываем подтверждённую покупку только после проверки заказа.</p>
         </div>
       </header>
-      <section class="reviews-overview" aria-labelledby="reviews-overview-title">
-        <div class="reviews-overview__score">
-          <span class="eyebrow">Общий рейтинг</span>
-          <h2 class="section-title" id="reviews-overview-title">${summary.count ? summary.average.toFixed(1).replace(".", ",") : "—"}</h2>
-          ${summary.count ? ratingStarsMarkup(summary.average, "product-reviews__stars") : ""}
-          <span>${summary.count ? `${summary.count} оценок` : `${countLabel}, оценки не указаны`}</span>
-        </div>
-        ${summary.count
-          ? `<div class="reviews-overview__distribution" aria-label="Распределение оценок">
+      ${summary.count
+        ? `<section class="reviews-overview" aria-labelledby="reviews-overview-title">
+            <div class="reviews-overview__score">
+              <span class="eyebrow">Общий рейтинг магазина</span>
+              <h2 class="section-title" id="reviews-overview-title">${summary.average.toFixed(1).replace(".", ",")}</h2>
+              ${ratingStarsMarkup(summary.average, "product-reviews__stars")}
+              <span>${summary.count} оценок</span>
+            </div>
+            <div class="reviews-overview__distribution" aria-label="Распределение оценок">
               ${distribution.map(({ rating, count }) => {
                 const percentage = count / summary.count * 100;
                 return `<div class="reviews-overview__row" aria-label="${rating} ${pluralRu(rating, ["звезда", "звезды", "звёзд"])}: ${count}">
@@ -409,9 +423,24 @@
                   <span>${count}</span>
                 </div>`;
               }).join("")}
-            </div>`
-          : `<p class="reviews-overview__no-rating">Оценки не переданы, поэтому рейтинг не рассчитывается.</p>`}
-      </section>
+            </div>
+          </section>`
+        : `<section class="reviews-overview reviews-overview--text-only" aria-labelledby="reviews-overview-title">
+            <div class="reviews-overview__score">
+              <span class="eyebrow">Отзывы о магазине</span>
+              <h2 class="section-title" id="reviews-overview-title">${reviews.length}</h2>
+              <span class="reviews-overview__count-label">${countLabel} в общей ленте</span>
+              <p class="reviews-overview__no-rating">Оценки к этим текстам не передавались, поэтому общий рейтинг магазина не рассчитывается.</p>
+            </div>
+            <div class="reviews-overview__catalog">
+              <div class="reviews-overview__catalog-count"><strong>${ratedProductCount}</strong><span>моделей с рейтингом</span></div>
+              <div class="reviews-overview__catalog-copy">
+                <span class="eyebrow">Оценки товаров</span>
+                <p>Подтверждённые оценки каждой модели показаны отдельно — в каталоге и на страницах товаров.</p>
+                <a class="text-link" href="catalog.html">Смотреть каталог ${icons.arrow}</a>
+              </div>
+            </div>
+          </section>`}
       <section class="reviews-page__list" aria-labelledby="reviews-list-title">
         <div class="section-head">
           <div class="section-head__copy"><span class="eyebrow">Мнения покупателей</span><h2 class="section-title" id="reviews-list-title">Отзывы покупателей</h2></div>

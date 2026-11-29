@@ -1173,7 +1173,7 @@
         <div class="brand-editorial__copy">
           <span class="eyebrow">Дизайнерские марки · MOSCHINO</span>
           <h2 class="section-title">MOSCHINO</h2>
-          <p>Moschino Tie Me Bag — натуральная кожа и выразительная форма.</p>
+          <p>Moschino Tie Me Bag есть в вариантах из натуральной замши и кожи.</p>
           <a class="button" href="moschino.html">Открыть коллекцию ${icons.arrow}</a>
         </div>
       </section>
@@ -1484,7 +1484,7 @@
     const description = brand === "CHANEL"
       ? "В каталоге представлены Chanel Maxi Flap Bag, Chanel Souplissimo Maxi Flap Bag и Chanel Large Vanity with Chain. Фотографии и характеристики доступны на страницах товаров."
       : brand === "MOSCHINO"
-        ? "Модель Moschino Tie Me Bag представлена в каталоге PalBag с фотографиями и указанными характеристиками."
+        ? "В каталоге PalBag представлены два варианта Moschino Tie Me Bag: из натуральной замши и натуральной кожи. Для каждого указаны цена, фотографии и характеристики."
         : brand === "SAINT LAURENT"
           ? "Модель YSL Soft Niki Medium in Lambskin представлена в каталоге PalBag с фотографиями товара."
           : "Выбранные модели BALENCIAGA в PalBag. Изучите фотографии, характеристики и доступные размеры в карточке товара.";

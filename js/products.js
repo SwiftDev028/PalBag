@@ -375,7 +375,7 @@ window.PALBAG_PRODUCTS = [
   },
   {
     id: "moschino-tie-me-bag",
-    ratingStats: { average: 4.9, ratingCount: 43 },
+    ratingStats: { average: 4.9, ratingCount: 81 },
     name: "Moschino Tie Me Bag",
     brand: "MOSCHINO",
     category: "MOSCHINO",

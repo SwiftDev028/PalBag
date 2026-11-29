@@ -439,3 +439,13 @@ window.PALBAG_PRODUCTS = [
     ]
   }
 ];
+
+// State clearly that every listed branded model is a replica. Keep model names
+// and the supplied product details intact.
+for (const product of window.PALBAG_PRODUCTS) {
+  const replicaNotice = `Реплика AAA модели ${product.name}. Это не оригинальное изделие и оно не одобрено владельцем марки.`;
+  product.description = product.description
+    ? `${replicaNotice} ${product.description}`
+    : [replicaNotice, product.material ? `Материал: ${product.material}.` : "", product.variantLabel ? `${product.variantLabel}.` : ""]
+      .filter(Boolean).join(" ");
+}

@@ -698,29 +698,35 @@
     const canonicalUrl = product
       ? `${getPageUrl("product.html")}?id=${encodeURIComponent(product.id)}`
       : getPageUrl(pageFile);
-    const productLabel = product?.variantLabel ? `${product.name} — ${product.variantLabel}` : product?.name;
+    const repeatedNameProducts = product ? products.filter((item) => item.name === product.name) : [];
+    const repeatedNameIndex = repeatedNameProducts.findIndex((item) => item.id === product?.id);
+    const photoSetLabel = repeatedNameProducts.length > 1 && !product?.variantLabel
+      ? `фотоподборка ${repeatedNameIndex + 1}`
+      : "";
+    const productLabel = product
+      ? `${product.variantLabel ? `${product.name} — ${product.variantLabel}` : product.name}${photoSetLabel ? ` — ${photoSetLabel}` : ""}`
+      : undefined;
     const sizeOptions = product ? getSizeOptions(product) : [];
     const sizeDescription = sizeOptions.length > 1
       ? `Размеры: ${sizeOptions.map((option) => `${option.name} — ${formatPrice(option.price)}`).join(", ")}.`
       : "";
     const productDescription = product
-      ? product.description || [
+      ? [product.description || [
           productLabel,
           product.material ? `Материал: ${product.material}.` : "",
           sizeDescription,
-          `Цена: ${getPriceLabel(product)}.`,
           "Фотографии и сведения о модели — в каталоге PALBAG."
-        ].filter(Boolean).join(" ")
+        ].filter(Boolean).join(" "), photoSetLabel ? `На странице фотоподборка ${repeatedNameIndex + 1}.` : "", `Цена: ${getPriceLabel(product)}.`].filter(Boolean).join(" ")
       : pageMetadata.description;
     const title = product
-      ? `${productLabel} — PALBAG`
+      ? `Реплика AAA ${productLabel} — купить | PalBag`
       : productNotFound ? "Товар не найден — PALBAG" : pageMetadata.title;
     const description = productNotFound
       ? "Товар по этой ссылке не найден. Вернитесь в каталог PALBAG и выберите другую модель."
       : productDescription || pageMetadata.description;
     const imagePath = product?.images?.[0] || pageMetadata.image;
     const imageUrl = new URL(imagePath, seoConfig.siteUrl).href;
-    const robots = productNotFound ? "noindex,follow" : pageMetadata.indexable
+    const robots = productNotFound || (!product && pageFile === "product.html") ? "noindex,follow" : pageMetadata.indexable
       ? "index,follow,max-image-preview:large"
       : "noindex,follow";
 
@@ -888,8 +894,8 @@
     return `<article class="product-card${hasCustomerRating ? " product-card--rated" : ""}">
       <div class="product-card__visual">
         <a class="product-card__image" href="product.html?id=${encodeURIComponent(product.id)}" aria-label="Открыть товар «${escapeHTML(productLabel)}»">
-          ${productVisual(product, 0, productLabel)}
-          ${product.images?.length > 1 ? `<span class="product-card__alternate">${productVisual(product, 1, `${productLabel} — дополнительный вид`)}</span>` : ""}
+          ${productVisual(product, 0, `Реплика AAA ${productLabel}`)}
+          ${product.images?.length > 1 ? `<span class="product-card__alternate">${productVisual(product, 1, `Реплика AAA ${productLabel} — дополнительный вид`)}</span>` : ""}
         </a>
         ${product.badge ? `<span class="product-card__badge">${escapeHTML(product.badge)}</span>` : ""}
         <button class="icon-button product-card__favorite ${favorite ? "is-active" : ""}" type="button" data-favorite-toggle="${product.id}" aria-label="${favorite ? "Убрать из" : "Добавить в"} избранное" aria-pressed="${favorite}">
@@ -924,7 +930,7 @@
     return `<div class="quick-view-backdrop" data-quick-view-backdrop>
       <section class="quick-view" role="dialog" aria-modal="true" aria-labelledby="quick-view-title">
         <button class="icon-button quick-view__close" type="button" data-quick-view-close aria-label="Закрыть">${icons.close}</button>
-        <div class="quick-view__image">${productVisual(product, 0, product.name)}</div>
+        <div class="quick-view__image">${productVisual(product, 0, `Реплика AAA ${product.name}`)}</div>
         <div class="quick-view__content">
           <span class="eyebrow">${product.brand ? `${escapeHTML(product.brand)}${product.variantLabel ? ` · ${escapeHTML(product.variantLabel)}` : ""}` : `${escapeHTML(categoryNames[product.category] || product.category)} · натуральная кожа`}</span>
           <h2 id="quick-view-title">${escapeHTML(product.name)}</h2>
@@ -1196,7 +1202,7 @@
       </section>
       <section class="home-statement reveal">
         <span class="eyebrow">О PalBag</span>
-        <p>PalBag — это сумки без лишнего. Мы выбираем материалы, которые служат годами, и формы, которые не выходят из моды.</p>
+        <p>PalBag — магазин качественных реплик сумок класса AAA. В каталоге представлены модели разных брендов; мы обращаем внимание на внешний вид, материалы и детали, а цены остаются понятными.</p>
         <a class="text-link" href="about.html">О бренде ${icons.arrow}</a>
       </section>
       <section class="home-promises wrap reveal" aria-label="Преимущества PalBag">
@@ -1286,8 +1292,8 @@
     const intro = state.catalog.search
       ? `<span class="eyebrow">Результаты поиска</span><h1 class="page-title">«${escapeHTML(state.catalog.search)}»</h1><p class="lead">Найдено: ${sorted.length}</p>`
       : selectedBrand
-        ? `<span class="eyebrow">Коллекция бренда</span><h1 class="page-title">${escapeHTML(selectedBrand)}</h1><p class="lead">Модели бренда в каталоге PalBag.</p>`
-        : `<span class="eyebrow">Коллекция PalBag</span><h1 class="page-title">Все сумки</h1><p class="lead">Натуральная кожа, чистые линии и формы для каждого дня.</p>`;
+        ? `<span class="eyebrow">Коллекция бренда</span><h1 class="page-title">Реплики AAA ${escapeHTML(selectedBrand)}</h1><p class="lead">Модели бренда в каталоге PalBag.</p>`
+        : `<span class="eyebrow">Коллекция PalBag</span><h1 class="page-title">Реплики сумок AAA</h1><p class="lead">Женские сумки разных моделей, материалы и цены — смотрите каталог и выбирайте подходящий вариант.</p>`;
     const activeFilters = state.catalog.categories.size + state.catalog.brands.size + state.catalog.colors.size;
     return `<div class="wrap">
       <nav class="breadcrumb" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Каталог</span></nav>
@@ -1356,23 +1362,23 @@
           </div>
           <span class="product-gallery__count">1 / ${product.images.length + 1}</span>
         </div>
-        ${product.images.map((image, index) => `<div class="product-gallery__tile">${productVisual(product, index, `${product.name} — фото ${index + 1}`)}</div>`).join("")}
+        ${product.images.map((image, index) => `<div class="product-gallery__tile">${productVisual(product, index, `Реплика AAA ${product.name} — фото ${index + 1}`)}</div>`).join("")}
       </div>`;
     }
     if (Array.isArray(product.images) && product.images.length) {
       return `<div class="product-gallery" aria-label="Изображения товара">
         <div class="product-gallery__main">
-          ${productVisual(product, 0, `${product.name} — фото 1`, { loading: "eager", fetchPriority: "high" })}
+          ${productVisual(product, 0, `Реплика AAA ${product.name} — фото 1`, { loading: "eager", fetchPriority: "high" })}
           ${product.badge ? `<span class="product-gallery__badge">${escapeHTML(product.badge)}</span>` : ""}
           <button class="product-gallery__zoom" type="button" data-gallery-zoom aria-label="Увеличить изображение">${icons.search}</button>
           <span class="product-gallery__count">1 / ${product.images.length}</span>
         </div>
-        ${product.images.slice(1).map((image, index) => `<div class="product-gallery__tile">${productVisual(product, index + 1, `${product.name} — фото ${index + 2}`)}</div>`).join("")}
+        ${product.images.slice(1).map((image, index) => `<div class="product-gallery__tile">${productVisual(product, index + 1, `Реплика AAA ${product.name} — фото ${index + 2}`)}</div>`).join("")}
       </div>`;
     }
     return `<div class="product-gallery" aria-label="Изображения товара">
       <div class="product-gallery__main">
-        ${productVisual(product, 0, `${product.name} — фотографии пока не добавлены`)}
+        ${productVisual(product, 0, `Реплика AAA ${product.name}`)}
         ${product.badge ? `<span class="product-gallery__badge">${escapeHTML(product.badge)}</span>` : ""}
       </div>
     </div>`;
@@ -1410,9 +1416,7 @@
         ];
     const descriptionMarkup = product.description ? `<div>
       <h2 class="section-title">Описание</h2>
-      <p>${escapeHTML(product.description)} Форма, материал и аккуратная отделка продуманы для ежедневного использования.</p>
-      <h3>Уход за изделием</h3>
-      <p>Протирать мягкой тканью, хранить в пыльнике, избегать воды и прямого солнца.</p>
+      <p>${escapeHTML(product.description)}</p>
     </div>` : "";
     const relatedProducts = products
       .filter((item) => item.id !== product.id)
@@ -1425,7 +1429,7 @@
         ${productGalleryMarkup(product)}
         <section class="product-info">
           <span class="eyebrow">${product.brand ? escapeHTML(product.brand) : ""}${categoryLabel ? `${product.brand ? " · " : ""}${escapeHTML(categoryLabel)}` : ""}${product.variantLabel ? ` · ${escapeHTML(product.variantLabel)}` : ""}</span>
-          <h1>${escapeHTML(product.name)}${product.variantLabel ? ` — ${escapeHTML(product.variantLabel)}` : ""}</h1>
+          <h1>${escapeHTML(product.name)}${product.variantLabel ? ` — ${escapeHTML(product.variantLabel)}` : ""}${!product.variantLabel && products.filter((item) => item.name === product.name).length > 1 ? ` — фотоподборка ${products.filter((item) => item.name === product.name).findIndex((item) => item.id === product.id) + 1}` : ""} — реплика AAA</h1>
           ${productRatingMarkup(product.id)}
           <div class="product-detail__price"><strong>${formatPrice(price)}</strong>${product.oldPrice ? `<del>${formatPrice(product.oldPrice)}</del>` : ""}</div>
           ${product.description ? `<p class="product-description">${escapeHTML(product.description)}</p>` : ""}
@@ -1487,10 +1491,10 @@
     return `<div class="wrap">
       <nav class="breadcrumb" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">/</span><a href="catalog.html">Каталог</a><span aria-hidden="true">/</span><span aria-current="page">${escapeHTML(brand)}</span></nav>
       <section class="brand-editorial brand-category-hero reveal">
-        <div class="brand-editorial__media">${featuredProduct?.campaignImage ? responsiveImage(featuredProduct.campaignImage, featuredProduct.name, { loading: "eager", fetchPriority: "high" }) : ""}</div>
+        <div class="brand-editorial__media">${featuredProduct?.campaignImage ? responsiveImage(featuredProduct.campaignImage, `Реплика AAA ${featuredProduct.name}`, { loading: "eager", fetchPriority: "high" }) : ""}</div>
         <div class="brand-editorial__copy">
-          <span class="eyebrow">Дизайнерская коллекция</span>
-          <h1 class="page-title">${escapeHTML(brand)}</h1>
+          <span class="eyebrow">Каталог реплик AAA</span>
+          <h1 class="page-title">Реплики AAA ${escapeHTML(brand)}</h1>
           <p>${escapeHTML(description)}</p>
           ${featuredProduct ? `<a class="text-link" href="product.html?id=${encodeURIComponent(featuredProduct.id)}">Познакомиться с моделью ${icons.arrow}</a>` : ""}
         </div>
@@ -1573,15 +1577,15 @@
   function aboutMarkup() {
     return `<div class="wrap"><nav class="breadcrumb" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">О бренде</span></nav>
       <section class="editorial-hero reveal">
-        <div class="editorial-hero__copy"><span class="eyebrow">История PalBag</span><h1>Сумки без лишнего</h1><p>Мы создаём вещи, которым не нужно громко заявлять о себе. Достаточно хорошей формы, честного материала и внимания к деталям.</p></div>
+        <div class="editorial-hero__copy"><span class="eyebrow">О магазине</span><h1>PalBag — магазин реплик сумок AAA</h1><p>PalBag — обычный магазин с хорошим выбором сумок и понятными ценами. Мы прямо указываем: в каталоге представлены качественные реплики сумок класса AAA.</p><p>У нас есть модели на каждый день и заметные варианты от BALENCIAGA, CHANEL, MOSCHINO и Saint Laurent. При выборе обращаем внимание на внешний вид, материалы и детали. Так можно подобрать интересную модель по более доступной цене. Это не оригинальные изделия и не товары, произведённые или одобренные этими марками.</p></div>
         <div class="editorial-hero__art">${responsiveImage("assets/balenciaga/lookbook-carry-all-02.jpg", "BALENCIAGA Bel Air Carry All Bag", { loading: "eager", fetchPriority: "high" })}</div>
       </section>
-      <section class="section reveal"><div class="wrap editorial-statement"><span class="eyebrow">Наша идея</span><p>Мы делаем вещи, которые остаются. В гардеробе, в памяти, в повседневной жизни.</p></div></section>
+      <section class="section reveal"><div class="wrap editorial-statement"><span class="eyebrow">Наш подход</span><p>Показываем модели и известные нам характеристики, чтобы вы могли спокойно сравнить варианты перед покупкой.</p></div></section>
       <section class="section--compact wrap reveal"><span class="eyebrow">Во всём есть смысл</span><h2 class="section-title" style="margin-top:12px">Наши принципы</h2>
         <div class="principles-grid">
-          <article class="principle"><h3>Материалы</h3><p>Натуральная кожа с выразительной фактурой. Она живёт вместе с вами и со временем становится только интереснее.</p></article>
-          <article class="principle"><h3>Форма</h3><p>Чистая геометрия без декоративного шума. Силуэты, которые легко вписываются в привычный ритм.</p></article>
-          <article class="principle"><h3>Забота</h3><p>Продумываем посадку, вес и каждую мелочь внутри. Чтобы красивой сумкой было удобно пользоваться.</p></article>
+          <article class="principle"><h3>Материалы</h3><p>Указываем материал в карточке, если эта информация есть для модели.</p></article>
+          <article class="principle"><h3>Внешний вид</h3><p>Смотрим на форму сумки и то, как выполнены заметные детали.</p></article>
+          <article class="principle"><h3>Выбор</h3><p>В каталоге есть разные модели и варианты по доступным ценам.</p></article>
         </div>
       </section>
       <section class="section wrap reveal"><div class="story-band"><div class="story-band__art">${responsiveImage("assets/saint-laurent/ysl-soft-niki-01.jpeg", "YSL Soft Niki Medium in Lambskin")}</div><div class="story-band__copy"><span class="eyebrow">Создано на каждый день</span><h2 class="section-title">Познакомьтесь с коллекцией</h2><p class="lead">Найдите форму, которая подходит именно вам.</p><a class="button" href="catalog.html">Открыть каталог ${icons.arrow}</a></div></div></section>

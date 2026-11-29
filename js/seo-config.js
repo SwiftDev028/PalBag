@@ -9,44 +9,44 @@
     }),
     pages: Object.freeze({
       "index.html": {
-        title: "Сумки PALBAG — каталог моделей и коллекций",
-        description: "Смотрите фотографии, цены и варианты размеров сумок PALBAG. Изучите общий каталог и коллекции BALENCIAGA, CHANEL, MOSCHINO и SAINT LAURENT.",
+        title: "Реплики сумок AAA — каталог PalBag с ценами",
+        description: "В PalBag можно купить реплику сумки AAA: женские сумки BALENCIAGA, CHANEL, MOSCHINO и Saint Laurent. Смотрите модели, фото, материалы и цены.",
         image: "assets/home-banners/promo-three-bags.jpg",
         indexable: true
       },
       "catalog.html": {
-        title: "Каталог сумок PALBAG — фото, цены и размеры",
-        description: "Каталог сумок PALBAG: фотографии моделей, цены и доступные размеры. Используйте поиск и фильтры, чтобы подобрать подходящий вариант.",
+        title: "Каталог реплик сумок AAA — купить женскую сумку | PalBag",
+        description: "Выберите реплику AAA в каталоге PalBag: популярные модели женских сумок, фотографии, материалы, доступные размеры и цены.",
         image: "assets/balenciaga/lookbook-carry-all-01.jpg",
         indexable: true
       },
       "balenciaga.html": {
-        title: "Сумки BALENCIAGA — модели в каталоге PALBAG",
-        description: "Коллекция BALENCIAGA в каталоге PALBAG: Bel Air Carry All Bag, Le City и Rodeo. Фотографии и цены представлены на страницах моделей.",
+        title: "Реплики BALENCIAGA AAA — Bel Air, Le City, Rodeo | PalBag",
+        description: "Реплики AAA BALENCIAGA Bel Air Carry All Bag, Le City и Rodeo в PalBag. Сравните варианты фурнитуры, размеры, фотографии и цены.",
         image: "assets/balenciaga/lookbook-carry-all-01.jpg",
         indexable: true
       },
       "chanel.html": {
-        title: "Сумки CHANEL — Maxi Flap Bag, Souplissimo и Large Vanity | PALBAG",
-        description: "Chanel Maxi Flap Bag, Souplissimo Maxi Flap Bag и Large Vanity with Chain в каталоге PALBAG: фотографии, цены и указанные материалы.",
+        title: "Реплики CHANEL AAA — Maxi Flap, Souplissimo, Vanity | PalBag",
+        description: "Реплики AAA CHANEL Maxi Flap Bag, Souplissimo Maxi Flap Bag и Large Vanity with Chain. Фото, материалы и цены моделей в каталоге PalBag.",
         image: "assets/chanel/chanel-maxi-flap-01-front.jpeg",
         indexable: true
       },
       "moschino.html": {
-        title: "Сумки MOSCHINO — Tie Me Bag | PALBAG",
-        description: "Moschino Tie Me Bag из натуральной замши: фотографии, цена и указанные размеры. Смотрите модель в каталоге PALBAG.",
+        title: "Реплика MOSCHINO Tie Me Bag AAA — цена и фото | PalBag",
+        description: "Реплика AAA Moschino Tie Me Bag из натуральной замши. Смотрите фотографии, размеры и цену модели в каталоге PalBag.",
         image: "assets/moschino/moschino-tie-me-01-front.jpeg",
         indexable: true
       },
       "saint-laurent.html": {
-        title: "Сумки SAINT LAURENT — модели в каталоге PALBAG",
-        description: "YSL Soft Niki Medium in Lambskin в каталоге PALBAG: фотографии, цена и информация о материале на странице товара.",
+        title: "Реплика Saint Laurent Soft Niki AAA — фото и цена | PalBag",
+        description: "Реплика AAA YSL Soft Niki Medium in Lambskin из натуральной кожи. Фотографии и цена модели представлены в каталоге PalBag.",
         image: "assets/saint-laurent/ysl-soft-niki-01.jpeg",
         indexable: true
       },
       "about.html": {
-        title: "О магазине PALBAG — подход и коллекции",
-        description: "PALBAG — каталог сумок с фотографиями и характеристиками моделей. Узнайте о магазине, его коллекциях и доступной информации о товарах.",
+        title: "О PalBag — магазин реплик сумок AAA",
+        description: "PalBag — магазин качественных реплик сумок класса AAA. Рассказываем о моделях в каталоге, материалах и нашем подходе к выбору.",
         image: "assets/balenciaga/lookbook-carry-all-02.jpg",
         indexable: true
       },
@@ -69,10 +69,10 @@
         indexable: true
       },
       "product.html": {
-        title: "Товары PALBAG — информация о моделях",
-        description: "Карточки товаров PALBAG: фотографии, цены и указанные характеристики моделей.",
+        title: "Реплики сумок AAA — модели каталога PalBag",
+        description: "Карточки реплик сумок AAA в PalBag: фото, цены и указанные характеристики каждой модели.",
         image: "assets/balenciaga/lookbook-carry-all-01.jpg",
-        indexable: true
+        indexable: false
       },
       "cart.html": {
         title: "Корзина — PALBAG",

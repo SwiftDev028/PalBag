@@ -32,6 +32,7 @@
     "assets/balenciaga/lookbook-carry-all-01.jpg": [768, 768],
     "assets/balenciaga/lookbook-carry-all-02.jpg": [768, 768],
     "assets/home-banners/promo-two-bags.jpg": [768, 768],
+    "assets/home-banners/promo-two-bags-mobile.jpeg": [720, 720],
     "assets/home-banners/promo-three-bags.jpg": [1964, 768]
   };
   const state = {
@@ -49,7 +50,11 @@
     selectedSize: null,
     reviews: { productId: null, sort: "date-desc", visible: 6 },
     toastTimer: null,
-    heroTimer: null
+    heroTimer: null,
+    heroPaused: false,
+    promoTimer: null,
+    promoIndex: 0,
+    promoPaused: false
   };
   let headerScrollHandler = null;
 
@@ -970,7 +975,7 @@
 
   function headerMarkup() {
     const home = page === "home";
-    return `${home ? `<div class="announcement">Бесплатная доставка от 20 000 ₽ · Возврат в течение 7 дней</div>` : ""}
+    return `${home ? promoStripMarkup() : ""}
       <div class="site-header ${home ? "site-header--overlay" : ""}" id="sticky-header">
         <div class="header-main">
           <nav class="header-left" aria-label="Основная навигация">
@@ -1083,50 +1088,73 @@
     const slides = [
       {
         eyebrow: "Специальное предложение",
-        title: "Две сумки —<br>10% выгоды",
+        title: "Две сумки —\n10% выгоды",
         description: "Скидка 10% при покупке двух сумок.",
         image: "assets/home-banners/promo-two-bags.jpg",
+        mobileImage: "assets/home-banners/promo-two-bags-mobile.jpeg",
         imageAlt: "Кожаные сумки в руках модели",
         backdrop: "#f1eee9",
         link: "catalog.html",
-        action: "Выбрать сумки"
+        action: "Выбрать сумки",
+        percent: "−10%",
+        ring: "ДВЕ СУМКИ · СКИДКА 10% · ДВЕ СУМКИ · СКИДКА 10% · "
       },
       {
         eyebrow: "Предложение PalBag",
-        title: "Три сумки —<br>скидка 15%",
+        title: "Три сумки —\nскидка 15%",
         description: "При покупке трёх сумок скидка составит 15%.",
         image: "assets/home-banners/promo-three-bags.jpg",
         imageAlt: "Чёрная сумка-рюкзак на светлом фоне",
         backdrop: "#f7f7f5",
         link: "catalog.html",
-        action: "Открыть каталог"
+        action: "Открыть каталог",
+        percent: "−15%",
+        ring: "ТРИ СУМКИ · СКИДКА 15% · ТРИ СУМКИ · СКИДКА 15% · "
       }
     ];
-    const slidesMarkup = slides.map((slide, index) => `<article class="hero-slide hero-slide--photo ${index === 0 ? "is-active" : ""}" data-hero-slide="${index}" aria-hidden="${index !== 0}" style="background:${slide.backdrop}">
-      <div class="hero-copy">
+    const slidesMarkup = slides.map((slide, index) => `<article class="hero-slide hero-slide--photo hero-slide--campaign ${index === 0 ? "is-active" : ""}" data-hero-slide="${index}" aria-hidden="${index !== 0}" style="background:${slide.backdrop}">
+      <div class="hero-copy hero-campaign__copy">
         <span class="eyebrow">${slide.eyebrow}</span>
-        ${index === 0 ? `<h1 class="display">${slide.title}</h1>` : `<h2 class="display">${slide.title}</h2>`}
+        ${index === 0 ? `<h1 class="display">${escapeHTML(slide.title)}</h1>` : `<h2 class="display">${escapeHTML(slide.title)}</h2>`}
         <p class="lead">${slide.description}</p>
-        <a class="button" href="${slide.link}">${slide.action}</a>
+        <a class="button hero-campaign__cta" href="${slide.link}">${slide.action}${icons.arrow}</a>
+        <div class="hero-campaign__quicklinks"><span>Сразу в каталог</span><a href="catalog.html?category=тоуты">Тоуты</a><a href="catalog.html?category=на%20плечо">На плечо</a><a class="hero-campaign__brand-link" href="chanel.html">Chanel</a><a class="hero-campaign__brand-link" href="balenciaga.html">Balenciaga</a><a href="catalog.html">Все сумки</a></div>
       </div>
       <div class="hero-art hero-art--photo" style="background:${slide.backdrop}">
-        ${responsiveImage(slide.image, slide.imageAlt, { loading: index === 0 ? "eager" : "lazy", fetchPriority: index === 0 ? "high" : "" })}
+        ${slide.mobileImage ? `<picture class="responsive-picture hero-campaign__picture"><source media="(max-width: 767px)" srcset="${slide.mobileImage}"><source srcset="${slide.image.replace(/\.(?:jpe?g|png)$/i, ".avif")}" type="image/avif"><img class="hero-campaign__image" src="${slide.image}" alt="${slide.imageAlt}" width="768" height="768" loading="${index === 0 ? "eager" : "lazy"}" decoding="async"${index === 0 ? ' fetchpriority="high"' : ""}></picture>` : responsiveImage(slide.image, slide.imageAlt, { loading: index === 0 ? "eager" : "lazy", fetchPriority: index === 0 ? "high" : "" })}
       </div>
+      <div class="hero-campaign__badge" aria-label="Скидка ${slide.percent}"><svg class="hero-campaign__badge-ring" viewBox="0 0 140 140" aria-hidden="true"><path id="hero-badge-path-${index}" d="M70,70 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0" fill="none"></path><text><textPath href="#hero-badge-path-${index}">${slide.ring}</textPath></text></svg><span>${slide.percent}</span></div>
     </article>`).join("");
     const progress = slides.map((slide, index) => `<button type="button" data-hero-go="${index}" aria-label="Баннер ${index + 1}" aria-current="${index === 0}"><span></span></button>`).join("");
-    return `<section class="hero hero--photo" aria-label="Рекламные баннеры">
+    return `<section class="hero hero--photo hero--campaign" aria-label="Рекламные баннеры">
       <div class="hero-track" id="hero-track">${slidesMarkup}</div>
       <div class="hero-controls">
         <div class="hero-control-group">
           <span class="hero-counter" id="hero-counter">01 / ${String(slides.length).padStart(2, "0")}</span>
           <div class="hero-progress" aria-label="Выбрать баннер">${progress}</div>
+          <button class="hero-arrow hero-campaign__pause" type="button" data-hero-pause aria-label="Остановить смену баннеров" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path></svg></button>
         </div>
         <div class="hero-arrows">
           <button class="hero-arrow" type="button" data-hero-prev aria-label="Предыдущий баннер">${icons.left}</button>
           <button class="hero-arrow" type="button" data-hero-next aria-label="Следующий баннер">${icons.right}</button>
         </div>
+        <div class="hero-campaign__scrollcue"><span>Листайте</span><i></i></div>
       </div>
     </section>`;
+  }
+
+  function promoStripMarkup() {
+    const items = [
+      { tag: "Акция", text: "Две сумки — скидка 10%", cta: "Выбрать", href: "catalog.html" },
+      { tag: "Акция", text: "Три сумки — скидка 15%", cta: "Открыть каталог", href: "catalog.html" },
+      { tag: "Помощь", text: "Подберём размер и цвет — напишите нам в Telegram", cta: "Написать", href: telegramUrl },
+      { tag: "Доставка", text: "Бесплатно от 20 000 ₽ · возврат в течение 7 дней", cta: "Подробнее", href: "delivery.html" }
+    ];
+    return `<div class="promo-strip" data-promo-strip role="region" aria-label="Акции и информация о магазине"><div class="promo-strip__inner">
+      <span class="promo-strip__counter" data-promo-counter>01 / 04</span>
+      <div class="promo-strip__viewport"><div class="promo-strip__track" data-promo-track>${items.map((item, index) => `<div class="promo-strip__item" data-promo-item aria-hidden="${index !== 0}"><a href="${item.href}" tabindex="${index === 0 ? "0" : "-1"}"><span class="promo-strip__tag">${item.tag}</span><span class="promo-strip__text">${item.text}</span><span class="promo-strip__link">${item.cta}${icons.arrow}</span></a></div>`).join("")}</div></div>
+      <div class="promo-strip__actions"><button type="button" data-promo-pause aria-label="Остановить смену объявлений" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path></svg></button><button type="button" data-promo-close aria-label="Скрыть полосу"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+    </div></div>`;
   }
 
   function homeMarkup() {
@@ -1734,6 +1762,7 @@
     let productNotFound = false;
     if (page === "home") {
       main.innerHTML = homeMarkup();
+      initPromoStrip();
       initHero();
     } else if (page === "catalog") {
       main.innerHTML = catalogMarkup();
@@ -1832,18 +1861,79 @@
     document.body.dataset.heroIndex = String(next);
   }
 
+  function initPromoStrip() {
+    const strip = document.querySelector("[data-promo-strip]");
+    const track = strip?.querySelector("[data-promo-track]");
+    if (!strip || !track) return;
+    const items = [...track.querySelectorAll("[data-promo-item]")];
+    const counter = strip.querySelector("[data-promo-counter]");
+    const pauseButton = strip.querySelector("[data-promo-pause]");
+    const closeButton = strip.querySelector("[data-promo-close]");
+    const setItem = (index) => {
+      state.promoIndex = (index + items.length) % items.length;
+      track.style.transform = `translateY(${-items[state.promoIndex].offsetTop}px)`;
+      items.forEach((item, itemIndex) => {
+        const active = itemIndex === state.promoIndex;
+        item.setAttribute("aria-hidden", String(!active));
+        item.inert = !active;
+        item.querySelector("a")?.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      if (counter) counter.textContent = `${String(state.promoIndex + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
+    };
+    const startTimer = () => {
+      window.clearInterval(state.promoTimer);
+      if (!reduceMotion && !state.promoPaused && !strip.classList.contains("is-closed")) {
+        state.promoTimer = window.setInterval(() => setItem(state.promoIndex + 1), 4200);
+      }
+    };
+    setItem(0);
+    startTimer();
+    strip.addEventListener("mouseenter", () => window.clearInterval(state.promoTimer));
+    strip.addEventListener("mouseleave", startTimer);
+    strip.addEventListener("focusin", () => window.clearInterval(state.promoTimer));
+    strip.addEventListener("focusout", (event) => {
+      if (!strip.contains(event.relatedTarget)) startTimer();
+    });
+    pauseButton?.addEventListener("click", () => {
+      state.promoPaused = !state.promoPaused;
+      pauseButton.setAttribute("aria-pressed", String(state.promoPaused));
+      pauseButton.setAttribute("aria-label", `${state.promoPaused ? "Продолжить" : "Остановить"} смену объявлений`);
+      pauseButton.innerHTML = state.promoPaused
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13L19 12z"></path></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path></svg>';
+      startTimer();
+    });
+    closeButton?.addEventListener("click", () => {
+      window.clearInterval(state.promoTimer);
+      strip.classList.add("is-closed");
+      strip.setAttribute("aria-hidden", "true");
+      strip.inert = true;
+    });
+  }
+
   function initHero() {
     const track = document.getElementById("hero-track");
     if (!track) return;
     setHeroSlide(0);
     const startTimer = () => {
       window.clearInterval(state.heroTimer);
-      if (!reduceMotion) state.heroTimer = window.setInterval(() => {
+      if (!reduceMotion && !state.heroPaused) state.heroTimer = window.setInterval(() => {
         if (!track.matches(":hover") && !track.contains(document.activeElement)) {
           setHeroSlide(Number(document.body.dataset.heroIndex || "0") + 1);
         }
-      }, 4500);
+      }, 6000);
     };
+    const pauseButton = document.querySelector("[data-hero-pause]");
+    pauseButton?.addEventListener("click", () => {
+      state.heroPaused = !state.heroPaused;
+      pauseButton.setAttribute("aria-pressed", String(state.heroPaused));
+      pauseButton.setAttribute("aria-label", `${state.heroPaused ? "Продолжить" : "Остановить"} смену баннеров`);
+      pauseButton.innerHTML = state.heroPaused
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13L19 12z"></path></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path></svg>';
+      track.classList.toggle("is-paused", state.heroPaused);
+      startTimer();
+    });
     startTimer();
     track.addEventListener("mouseenter", () => window.clearInterval(state.heroTimer));
     track.addEventListener("mouseleave", startTimer);
